@@ -353,13 +353,33 @@ Max **2 PRs merged per day** into `development`.
 
 **Checked in the browser (1440×900, seed admin at POS-01):** every tab opens; item photo saved through the API (bad address → 400) and shown in the dialog preview; screenshots in `docs/ui/10–16`.
 
+### QB-011 — Kiosk redesign
+
+| Field | Value |
+|---|---|
+| **Type** | refactor |
+| **Branch** | `refactor/forthvargas/page/kiosk-redesign` (cut from QB-010b's branch) |
+| **Layer** | web |
+| **Status** | 🟠 In Review |
+
+**What was built** (user's kiosk reference; README in `pages/Kiosk/`): same files, hooks and order flow, new look —
+- Start: IN / OUT photo cards, language cards (English / 中文 / 한국어); Live Order Queue panel.
+- Menu: category rail, photo cards (Bestseller / Combo badge, sold out greyed), dark dock (Cancel Order, Review & Pay).
+- Item: photo, base price, quantity card, extras card, Add to Order. Cart: Order Summary, photo lines with bin, payment cards, subtotal / total payable. Order Sent: dark order-number block, barcode, Reprint slip, countdown.
+- Kiosk fonts Inter + JetBrains Mono (`font-kiosk`, `font-kmono`); all text in `public/locales/{en,zh,ko}` (react-i18next).
+- No calories / prep time / packaging line (no data for them); "Order Sent!" stays (kiosk orders reach the kitchen after payment).
+
+**Checked in the browser (820×1180 and 390×844, paired KIOSK-01):** start → Chinese → Orders → menu → item + extra (₱190) → cart → Cash → Proceed → Order Sent #000018; phone layout; screenshots in `docs/ui/17–22`, `phone-*`.
+
 ---
 
 ## 📋 Planned (in build order)
 
 | Ticket | What | Branch |
 |---|---|---|
-| — | _next tickets are added here_ | |
+| QB-012 | Cashier shell (sidebar Report / Menu, Home, Payment Settled) · the terminal decides the screen (register ↔ kitchen, PIN on both) · Store Setup admin only | `refactor/forthvargas/page/cashier-shell` |
+| QB-013a | Promotions API: migration, % / ₱ off / special price on chosen items, start–end, expire by themselves; dated menu items | `addFeature/forthvargas/api/promotions` |
+| QB-013b | Promotions tab in Store Setup | `addFeature/forthvargas/page/promotions` |
 
 ---
 

@@ -75,6 +75,8 @@ export function kioskReducer(state: KioskState, action: KioskAction): KioskState
 
 export interface PricedLine extends CartLine {
     item: MenuItem | undefined;
+    /** The item's category code (its icon when it has no photo). */
+    categoryCode: string;
     addons: MenuAddon[];
     /** item price + extras, for one. */
     unitPrice: number;
@@ -87,13 +89,18 @@ const cents = (pesos: number) => Math.round(pesos * 100);
 
 export function priceLines(lines: CartLine[], categories: MenuCategory[] | undefined): PricedLine[] {
     const items = new Map<number, MenuItem>();
-    for (const c of categories ?? []) for (const i of c.items) items.set(i.id, i);
+    const categoryOf = new Map<number, string>();
+    for (const c of categories ?? [])
+        for (const i of c.items) {
+            items.set(i.id, i);
+            categoryOf.set(i.id, c.code);
+        }
     return lines.map((line) => {
         const item = items.get(line.menu_item_id);
         const addons = line.addon_ids.map((id) => item?.addons.find((a) => a.id === id)).filter((a): a is MenuAddon => !!a);
         const unitCents = cents(item?.price ?? 0) + addons.reduce((t, a) => t + cents(a.price), 0);
         const unavailable = !item || !item.available || addons.length !== line.addon_ids.length || addons.some((a) => !a.available);
-        return { ...line, item, addons, unitPrice: unitCents / 100, lineTotal: (unitCents * line.quantity) / 100, unavailable };
+        return { ...line, item, categoryCode: categoryOf.get(line.menu_item_id) ?? '', addons, unitPrice: unitCents / 100, lineTotal: (unitCents * line.quantity) / 100, unavailable };
     });
 }
 

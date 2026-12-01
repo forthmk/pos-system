@@ -77,6 +77,9 @@
     --font-poppins: 'Source Sans', sans-serif;
     /* Brand wordmark (header "Commissary" on phones). */
     --font-brand: 'Plus Jakarta Sans', 'Source Sans 3', sans-serif;
+    /* The self-service kiosk: Inter for text, JetBrains Mono for labels and numbers. */
+    --font-kiosk: 'Inter', 'Source Sans 3', system-ui, sans-serif;
+    --font-kmono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
     /* The Commissary logo's blue (sampled from the mark). */
     --color-brand: #0531a0;
 
