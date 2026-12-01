@@ -8,7 +8,7 @@ import { usePermission } from '../../hooks/usePermission';
 /* ──────────────────────────────────────────────────────────────────────────
  * Store Setup (design §8.1 /api/admin/*). One page, a tab per area, each tab
  * shown only to who may use it (packages/shared/utils/permissions.ts):
- * admins see everything; managers see Vouchers. The open tab is in the URL
+ * the admin only (Store Setup is the admin's). The open tab is in the URL
  * (?tab=menu) so a refresh stays put.
  * ────────────────────────────────────────────────────────────────────────── */
 

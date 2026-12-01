@@ -1,5 +1,5 @@
-import { Link } from 'react-router-dom';
-import { Hamburger, House, Plus, WifiOff } from 'lucide-react';
+import { Hamburger, Plus, WifiOff } from 'lucide-react';
+import LogoutButton from '../../../components/Layouts/LogoutButton';
 import type { KdsStats } from '@shared/model';
 import { ms } from '../time';
 
@@ -21,10 +21,11 @@ interface Props {
     now: number;
     delayMinutes: number;
     /** Staff (chef / manager) get a way back to Home; a paired KDS screen doesn't need one. */
-    showHome: boolean;
+    /** Who is signed in here (kitchen staff use their PIN) — shown with Lock / Sign Out. */
+    staffName: string | null;
 }
 
-const KitchenHeader = ({ stationName, online, stats, now, delayMinutes, showHome }: Props) => (
+const KitchenHeader = ({ stationName, online, stats, now, delayMinutes, staffName }: Props) => (
     <header className="sticky top-0 z-20 bg-white shadow-sm">
         <div className="flex flex-wrap items-center gap-3 px-4 py-3 sm:px-6">
             <span className="flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-lg font-extrabold tracking-wide text-white">
@@ -62,10 +63,11 @@ const KitchenHeader = ({ stationName, online, stats, now, delayMinutes, showHome
             <span className="rounded-lg bg-slate-50 px-4 py-2 font-mono text-xl font-bold text-slate-800 ring-1 ring-slate-200">
                 {new Date(now).toLocaleTimeString('en-GB', { hour12: false })}
             </span>
-            {showHome && (
-                <Link to="/home" className="ml-auto flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-bold text-slate-500 ring-1 ring-slate-200 hover:bg-slate-50">
-                    <House className="h-4 w-4" /> Home
-                </Link>
+            {staffName && (
+                <span className="ml-auto flex items-center gap-2">
+                    <span className="text-sm font-bold text-slate-600">{staffName}</span>
+                    <LogoutButton variant="pill" />
+                </span>
             )}
         </div>
         <div className="space-y-2 bg-slate-800 px-4 py-3 text-white sm:px-6">

@@ -8,7 +8,7 @@ import FormField from '../../components/form/FormField';
 import { useAuth } from '../../hooks/useAuth';
 import { friendlyError } from '../../utils/friendlyError';
 
-// Pairing a kiosk / kitchen display (design §2.2): an admin creates the
+// Pairing the self-service kiosk (design §2.2; kitchen displays use staff PINs): an admin creates the
 // device token (POST /api/terminals/:id/pair) and pastes it here once. The
 // screen keeps it and signs itself in from then on — no password on a
 // public kiosk.
@@ -45,7 +45,7 @@ const PairScreen = () => {
                     </span>
                     <h1 className="text-2xl font-extrabold text-slate-900">Set up this screen</h1>
                     <p className="text-sm text-slate-500">
-                        For a self-service kiosk or a kitchen display. Ask an admin for this screen’s device code and paste it below. It is
+                        For a self-service kiosk (kitchen staff sign in with their PIN instead). Ask an admin for this screen’s device code and paste it below. It is
                         only needed once.
                     </p>
                 </div>

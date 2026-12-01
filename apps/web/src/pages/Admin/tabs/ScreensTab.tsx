@@ -10,7 +10,8 @@ import { ActiveBadge, AddButton, ErrorText, Field, inputClass, SaveButton, Secti
 
 /* ──────────────────────────────────────────────────────────────────────────
  * Screens (design §2.2): cashier registers (staff sign in with a PIN),
- * self-service kiosks and kitchen displays (paired once with a device code)
+ * self-service kiosks (paired once with a device code) and kitchen displays
+ * (kitchen staff sign in there with their PIN, like at a register)
  * and the kitchen stations tickets are routed to.
  *
  *   Pair    makes a new device code, shown ONCE — type / paste it on that
@@ -95,7 +96,7 @@ const PairedDialog = ({ paired, onClose }: { paired: PairTerminalResponse | null
             {paired && (
                 <div className="space-y-4">
                     <p className="text-slate-600">
-                        On the {TYPE[paired.terminal.type as TerminalRow['type']].toLowerCase()}, open <b>Set up this screen as a kiosk or kitchen display</b> on the sign-in page and paste this code. It is shown{' '}
+                        On the {TYPE[paired.terminal.type as TerminalRow['type']].toLowerCase()}, open <b>Set up this screen as a self-service kiosk</b> on the sign-in page and paste this code. It is shown{' '}
                         <b>only now</b>.
                     </p>
                     <code className="block break-all rounded-xl bg-slate-900 p-4 font-mono text-sm text-emerald-300 select-all">{paired.device_token}</code>
@@ -188,7 +189,7 @@ const ScreensTab = () => {
     return (
         <div className="space-y-6">
             <section className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
-                <SectionHeader title="Screens" hint="Registers use staff PINs; kiosks and kitchen displays are paired once." action={<AddButton label="Screen" onClick={() => setTerminalDialog({ open: true, terminal: null })} />} />
+                <SectionHeader title="Screens" hint="Registers and kitchen displays: staff sign in with their PIN — the terminal decides the screen. Kiosks are paired once." action={<AddButton label="Screen" onClick={() => setTerminalDialog({ open: true, terminal: null })} />} />
                 <ErrorText error={error} />
                 <ul className="divide-y divide-slate-100!">
                     {(terminals.data ?? []).map((t) => (
@@ -202,17 +203,19 @@ const ScreensTab = () => {
                                     {t.last_seen_at ? ` · last seen ${new Date(t.last_seen_at).toLocaleString('en-PH', { dateStyle: 'medium', timeStyle: 'short' })}` : ''}
                                 </span>
                             </span>
-                            {t.type !== 'pos' && (
+                            {t.type === 'kiosk' ? (
                                 <span className={`rounded-md px-2 py-0.5 text-xs font-bold ${t.paired ? 'bg-sky-50 text-sky-700' : 'bg-amber-50 text-amber-700'}`}>{t.paired ? 'Paired' : 'Not paired'}</span>
+                            ) : (
+                                <span className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-bold text-slate-600">Staff PIN</span>
                             )}
                             <ActiveBadge active={t.is_active} on="In use" off="Off" />
                             <div className="flex gap-2">
-                                {t.type !== 'pos' && t.is_active && (
+                                {t.type === 'kiosk' && t.is_active && (
                                     <button type="button" onClick={() => void doPair(t)} className="flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-bold text-sky-700 ring-1 ring-sky-200 hover:bg-sky-50">
                                         <Link2 className="h-4 w-4" /> {t.paired ? 'New code' : 'Pair'}
                                     </button>
                                 )}
-                                {t.type !== 'pos' && t.paired && (
+                                {t.paired && (
                                     <button type="button" onClick={() => void doUnpair(t)} className="flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-bold text-rose-600 ring-1 ring-rose-200 hover:bg-rose-50">
                                         <Unlink className="h-4 w-4" /> Unpair
                                     </button>

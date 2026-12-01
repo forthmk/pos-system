@@ -18,7 +18,6 @@ import {
 import { useAuth } from '../../hooks/useAuth';
 import { useConfirm } from '../../hooks/useConfirm';
 import { useScannerInput } from '../../hooks/useScannerInput';
-import RegisterTabs from '../../components/pos/RegisterTabs';
 import { LoadingState } from '../../components/ui/Progress';
 import { useLiveFeed } from '../../hooks/useLiveFeed';
 import { friendlyError } from '../../utils/friendlyError';
@@ -164,36 +163,24 @@ const Register = () => {
     if (menu.isLoading || shift.isLoading) return <LoadingState fullPage label="Opening the register…" />;
 
     return (
-        <div className="mx-auto max-w-[1400px] space-y-4 p-3 sm:p-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                    <h1 className="text-xl font-extrabold text-slate-900">Cashier Register — Menu &amp; Order Entry</h1>
-                    {shift.data && (
-                        <p className="text-sm text-slate-500">
-                            Shift open since {new Date(shift.data.opened_at).toLocaleTimeString('en-PH', { hour: 'numeric', minute: '2-digit' })} · {shift.data.cashier_name} · starting
-                            cash ₱{shift.data.opening_cash.toLocaleString('en-PH')}
-                        </p>
-                    )}
+        <div className="flex min-h-full flex-col gap-3 p-3 sm:p-4">
+            {notice && (
+                <div
+                    role="status"
+                    className={`flex items-center gap-2 rounded-2xl px-4 py-2 text-sm ring-1 ${
+                        notice.tone === 'info' ? 'bg-sky-50 text-sky-800 ring-sky-200' : notice.tone === 'warn' ? 'bg-amber-50 text-amber-800 ring-amber-200' : 'bg-rose-50 text-rose-800 ring-rose-200'
+                    }`}
+                >
+                    {notice.tone === 'info' ? <CircleCheck className="h-4 w-4" /> : notice.tone === 'warn' ? <Clock className="h-4 w-4" /> : <CircleAlert className="h-4 w-4" />}
+                    <span className="font-bold">{notice.title}</span>
+                    {notice.text && <span>{notice.text}</span>}
+                    <button type="button" aria-label="Dismiss" onClick={() => setNotice(null)} className="ml-1 font-bold">
+                        ×
+                    </button>
                 </div>
-                <RegisterTabs />
-                {notice && (
-                    <div
-                        role="status"
-                        className={`flex items-center gap-2 rounded-2xl px-4 py-2 text-sm ring-1 ${
-                            notice.tone === 'info' ? 'bg-sky-50 text-sky-800 ring-sky-200' : notice.tone === 'warn' ? 'bg-amber-50 text-amber-800 ring-amber-200' : 'bg-rose-50 text-rose-800 ring-rose-200'
-                        }`}
-                    >
-                        {notice.tone === 'info' ? <CircleCheck className="h-4 w-4" /> : notice.tone === 'warn' ? <Clock className="h-4 w-4" /> : <CircleAlert className="h-4 w-4" />}
-                        <span className="font-bold">{notice.title}</span>
-                        {notice.text && <span>{notice.text}</span>}
-                        <button type="button" aria-label="Dismiss" onClick={() => setNotice(null)} className="ml-1 font-bold">
-                            ×
-                        </button>
-                    </div>
-                )}
-            </div>
+            )}
 
-            <div className="grid gap-4 lg:h-[calc(100dvh-15rem)] lg:grid-cols-[1fr_440px]">
+            <div className="grid min-h-0 flex-1 gap-4 lg:h-[calc(100dvh-9.5rem)] lg:flex-none lg:grid-cols-[7fr_5fr]">
                 <MenuPanel categories={menu.data?.categories ?? []} onTicket={onTicket} onPick={pick} />
                 <ReceiptPanel
                     ticket={ticket}

@@ -7,7 +7,7 @@ import { friendlyError } from '../../../utils/friendlyError';
 import { ActiveBadge, AddButton, decimalOnly, ErrorText, Field, inputClass, peso, SaveButton, SectionHeader, Toggle } from '../components/fields';
 
 // Voucher codes (design §7.5, decision 12): percent or fixed peso off, a
-// minimum spend, valid dates and a use limit. Managers and admins. The
+// minimum spend, valid dates and a use limit. Admin only. The
 // cashier types the code on the register; the server checks it.
 
 const dateInput = (iso: string | null) => (iso ? iso.slice(0, 10) : '');

@@ -4,13 +4,15 @@ import { createHash } from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import { mockModule } from './test-utils';
 
-// modules/auth (design §2.2): staff PIN sign-in, pairing kiosk / KDS screens,
-// device sign-in, and the "re-read on every request" check.
+// modules/auth (design §2.2): staff PIN sign-in (the terminal decides who may
+// sign in there), pairing the kiosk, device sign-in, and the "re-read on every
+// request" check. Kitchen screens are not paired: kitchen staff use their PIN.
 
 const PIN_HASH = bcrypt.hashSync('2222', 4);
 const cashier = { id: 3, store_id: 1, username: 'cashier', name: 'Cashier One', role: 'cashier', pin_hash: PIN_HASH, is_active: 1 };
 const pos = { id: 2, store_id: 1, code: 'POS-01', type: 'pos', name: 'Cashier Register 01', is_active: 1, kds_station_id: null, device_token_hash: null };
 const kiosk = { id: 1, store_id: 1, code: 'KIOSK-01', type: 'kiosk', name: 'Self-service Kiosk 01', is_active: 1, kds_station_id: null, device_token_hash: null };
+const chef = { ...cashier, id: 4, username: 'chef', name: 'Chef One', role: 'chef' };
 const kds = { id: 3, store_id: 1, code: 'EXPO-01', type: 'kds', name: 'Kitchen Display 01', is_active: 1, kds_station_id: 1, device_token_hash: null };
 
 const { repository: repo, calls, reset } = mockModule(__dirname, '../modules/auth/auth.repository', {
@@ -73,36 +75,56 @@ describe('auth.login (PIN sign-in)', () => {
         repo._getTerminalByCode = async () => undefined;
         await assert.rejects(service.login({ username: 'cashier', pin: '2222', terminal_code: 'POS-99' }), status(404));
     });
+
+    test('the terminal decides: a chef signs in at a kitchen screen with a PIN, not at a register', async () => {
+        repo._getUserByUsername = async () => chef;
+        repo._getTerminalByCode = async () => kds;
+        const { principal } = await service.login({ username: 'chef', pin: '2222', terminal_code: 'EXPO-01' });
+        assert.deepEqual(principal.terminal, { id: 3, code: 'EXPO-01', type: 'kds' });
+        repo._getTerminalByCode = async () => pos;
+        await assert.rejects(service.login({ username: 'chef', pin: '2222', terminal_code: 'POS-01' }), (e: any) => e.statusCode === 403 && /kitchen screen/.test(e.message));
+    });
+
+    test('…and a cashier at a register, not at a kitchen screen; admins and managers may use both', async () => {
+        repo._getTerminalByCode = async () => kds;
+        await assert.rejects(service.login({ username: 'cashier', pin: '2222', terminal_code: 'EXPO-01' }), (e: any) => e.statusCode === 403 && /register/.test(e.message));
+        for (const role of ['admin', 'manager']) {
+            repo._getUserByUsername = async () => ({ ...cashier, role });
+            assert.equal((await service.login({ username: role, pin: '2222', terminal_code: 'EXPO-01' })).principal.terminal.type, 'kds');
+        }
+    });
 });
 
-describe('auth.pair (kiosk / KDS screens)', () => {
+describe('auth.pair (the kiosk)', () => {
     test('returns a new device token once and stores only its SHA-256 hash', async () => {
-        repo._getTerminalById = async () => kds;
-        const res = await service.pair(3, 1);
+        repo._getTerminalById = async () => kiosk;
+        const res = await service.pair(1, 1);
         assert.match(res.device_token, /^qbd_[A-Za-z0-9_-]{43}$/);
-        assert.deepEqual(res.terminal, { id: 3, code: 'EXPO-01', type: 'kds', name: 'Kitchen Display 01' });
+        assert.deepEqual(res.terminal, { id: 1, code: 'KIOSK-01', type: 'kiosk', name: 'Self-service Kiosk 01' });
         const [id, storedHash] = calls.setTerminalTokenHash[0];
-        assert.equal(id, 3);
+        assert.equal(id, 1);
         assert.equal(storedHash, createHash('sha256').update(res.device_token).digest('hex'));
     });
 
     test('each pairing makes a different token', async () => {
-        repo._getTerminalById = async () => kds;
-        assert.notEqual((await service.pair(3, 1)).device_token, (await service.pair(3, 1)).device_token);
+        repo._getTerminalById = async () => kiosk;
+        assert.notEqual((await service.pair(1, 1)).device_token, (await service.pair(1, 1)).device_token);
     });
 
-    test('a cashier register or a switched-off screen is not paired (400); unknown / other store 404', async () => {
+    test('a register, a kitchen screen or a switched-off kiosk is not paired (400); unknown / other store 404', async () => {
         await assert.rejects(service.pair(2, 1), status(400));
-        repo._getTerminalById = async () => ({ ...kds, is_active: 0 });
-        await assert.rejects(service.pair(3, 1), status(400));
+        repo._getTerminalById = async () => kds;
+        await assert.rejects(service.pair(3, 1), (e: any) => e.statusCode === 400 && /PIN/.test(e.message));
+        repo._getTerminalById = async () => ({ ...kiosk, is_active: 0 });
+        await assert.rejects(service.pair(1, 1), status(400));
         repo._getTerminalById = async () => undefined;
         await assert.rejects(service.pair(99, 1), status(404));
-        repo._getTerminalById = async () => ({ ...kds, store_id: 2 });
-        await assert.rejects(service.pair(3, 1), status(404));
+        repo._getTerminalById = async () => ({ ...kiosk, store_id: 2 });
+        await assert.rejects(service.pair(1, 1), status(404));
     });
 });
 
-describe('auth.deviceLogin (kiosk / KDS)', () => {
+describe('auth.deviceLogin (the kiosk)', () => {
     test('a paired kiosk gets a device token tagged with its current pairing, and is marked seen', async () => {
         const hash = service.hashToken('qbd_secret-token-for-tests-123');
         repo._getTerminalByTokenHash = async (h: string) => (h === hash ? { ...kiosk, device_token_hash: hash } : undefined);
@@ -118,6 +140,11 @@ describe('auth.deviceLogin (kiosk / KDS)', () => {
         await assert.rejects(service.deviceLogin('qbd_any'), status(401));
         repo._getTerminalByTokenHash = async () => ({ ...pos, device_token_hash: 'h' });
         await assert.rejects(service.deviceLogin('qbd_any'), status(401));
+    });
+
+    test('a kitchen screen paired before is refused (401): kitchen staff sign in with their PIN', async () => {
+        repo._getTerminalByTokenHash = async () => ({ ...kds, device_token_hash: 'h' });
+        await assert.rejects(service.deviceLogin('qbd_any'), (e: any) => e.statusCode === 401 && /PIN/.test(e.message));
     });
 });
 
@@ -139,6 +166,14 @@ describe('auth.resolvePrincipal (every request)', () => {
         await assert.rejects(service.resolvePrincipal({ kind: 'device', sub: 1, store_id: 1, type: 'kiosk', pair: 'aaaaaaaaaaaa' }), status(401));
         repo._getTerminalById = async () => ({ ...kiosk, device_token_hash: 'aaaaaaaaaaaarest' });
         assert.equal((await service.resolvePrincipal({ kind: 'device', sub: 1, store_id: 1, type: 'kiosk', pair: 'aaaaaaaaaaaa' })).code, 'KIOSK-01');
+    });
+
+    test('an old kitchen-screen device token, or a cashier made a chef while at a register, must sign in again (401)', async () => {
+        repo._getTerminalById = async () => ({ ...kds, device_token_hash: 'aaaaaaaaaaaarest' });
+        await assert.rejects(service.resolvePrincipal({ kind: 'device', sub: 3, store_id: 1, type: 'kds', pair: 'aaaaaaaaaaaa' }), status(401));
+        repo._getUserById = async () => chef;
+        repo._getTerminalById = async () => pos;
+        await assert.rejects(service.resolvePrincipal({ kind: 'staff', sub: 4, store_id: 1, role: 'cashier', terminal_id: 2 }), status(401));
     });
 
     test('anything else is refused (401)', async () => {

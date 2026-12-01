@@ -4,7 +4,7 @@ import * as schema from './admin.schema';
 
 // Admin setup (design §8.1 /api/admin/*) — see README.md. Every route needs
 // its permission (packages/shared/utils/permissions.ts): admins for menu,
-// staff, screens and settings; managers too for vouchers.
+// staff, screens and settings — all admin only (Store Setup is the admin's).
 async function routes(fastify: FastifyInstance) {
     const can = fastify.checkPermission;
     const menu = [can('menu.edit')];

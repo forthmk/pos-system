@@ -4,13 +4,16 @@ import DefaultLayout from '../components/Layouts/DefaultLayout';
 import KioskLayout from '../components/Layouts/KioskLayout';
 import AuthGuard from '../providers/AuthGuard';
 import PermissionGuard from '../providers/PermissionGuard';
+import ScreenGuard from '../providers/ScreenGuard';
 import { routes } from './routes';
 
-// Every navbar / kiosk page needs someone signed in, and so does any blank page
-// marked `auth`. A route naming a `permission` also needs that permission.
+// Every sidebar / kiosk page needs someone signed in, and so does any blank page
+// marked `auth`. A route naming a `screen` opens only on that kind of terminal;
+// one naming a `permission` also needs that permission.
 const router = createBrowserRouter(
-    routes.map(({ auth, permission, layout, ...route }) => {
-        const element = permission ? <PermissionGuard permission={permission}>{route.element}</PermissionGuard> : route.element;
+    routes.map(({ auth, permission, screen, layout, ...route }) => {
+        const allowed = permission ? <PermissionGuard permission={permission}>{route.element}</PermissionGuard> : route.element;
+        const element = screen ? <ScreenGuard screen={screen}>{allowed}</ScreenGuard> : allowed;
         const page =
             layout === 'blank' ? (
                 <BlankLayout>{element}</BlankLayout>

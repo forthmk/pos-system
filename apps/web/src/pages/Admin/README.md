@@ -1,6 +1,6 @@
 # pages/Admin — Store Setup
 
-Design §8.1 `/api/admin/*`. Route `/admin` (`vouchers.manage` — admins and managers), Home card **Store Setup**. One page with a tab per area; each tab shows only for who may use it (admins: all; managers: Vouchers). The open tab is in the URL (`?tab=menu`).
+Design §8.1 `/api/admin/*`. Route `/admin` (`settings.manage` — **the admin only**, at a register), sidebar item and Home card **Store Setup**. One page with a tab per area; the open tab is in the URL (`?tab=menu`).
 
 | Tab | File | Permission | What |
 |---|---|---|---|

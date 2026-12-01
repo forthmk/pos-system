@@ -212,7 +212,7 @@ src/
 └── utils/
 ```
 
-Three layouts instead of the commissary's two: `BlankLayout` (login), `DefaultLayout` (register / reports / admin — navbar), and a new **`KioskLayout`** (full-screen, no navbar, idle timer) for the kiosk and the KDS.
+Three layouts instead of the commissary's two: `BlankLayout` (login), `DefaultLayout` (home / register / reports / Store Setup — the cashier sidebar: Report, Menu, Store Setup for the admin, shift, Lock / Sign Out), and a new **`KioskLayout`** (full-screen, no navbar, idle timer) for the kiosk and the KDS.
 
 ### 6.2 Components to copy
 
@@ -235,7 +235,7 @@ Copy from `commissary/apps/web/src/` to the same path here. **✅ All of the tab
 | `components/ui/StatusBadge.tsx` | coloured status pill | order status, IN / OUT badges |
 | `components/ui/EmptyState.tsx` | empty list message | “No items on ticket”, empty KDS queue |
 | `components/ui/Skeleton.tsx`, `Progress.tsx`, `CloseX.tsx`, `InitialsAvatar.tsx`, `NoViewAccess.tsx` | small UI pieces | everywhere |
-| `components/Layouts/BlankLayout.tsx`, `DefaultLayout.tsx`, `Header.tsx`, `LogoutButton.tsx` | page shells | Register / Reports / Admin (Header shows POS-01, Kiosk #, clock) |
+| `components/Layouts/BlankLayout.tsx`, `DefaultLayout.tsx`, `Sidebar.tsx`, `LogoutButton.tsx` | page shells | Home / Register / Reports / Store Setup (sidebar shows QUICKBITE, POS-01 • who, shift, clock); `providers/ScreenGuard.tsx` + `hooks/useScreen.ts` keep register and kitchen pages to their own terminals |
 | `components/Buttons/*` | small buttons | as needed |
 
 **Don't copy** commissary-only screens: anything named Rawgood*, Supplier*, Production*, PurchaseOrder*, Storage*, Wastage*, StoreRequest*, Goods*, the camera / OCR pieces, `niimbotPrinter.ts`, `printReceipt.ts`, the `Icon/` folder (use `lucide-react`).

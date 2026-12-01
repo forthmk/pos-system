@@ -373,11 +373,30 @@ Max **2 PRs merged per day** into `development`.
 
 ---
 
+### QB-012 — Cashier shell · the terminal decides the screen · Store Setup admin only
+
+| Field | Value |
+|---|---|
+| **Type** | refactor |
+| **Branch** | `refactor/forthvargas/page/cashier-shell` (cut from QB-011's branch) |
+| **Layer** | api + shared + web |
+| **Status** | 🟠 In Review |
+
+**What was built** (user's cashier reference + requirements "Cashier Register & KDS", "Store Setup – Admin only"):
+- **The terminal decides the screen** (`TERMINAL_ROLES` in shared permissions): staff sign in with username + PIN; at a register (POS) admins / managers / cashiers get the cashier screens, at a kitchen screen (KDS) admins / managers / chefs get the kitchen display. Cashier at a kitchen screen / chef at a register → 403 with a plain message. Kitchen screens are no longer paired: pairing a KDS 400, an old KDS device token 401 — **both systems need a PIN**. Web: `useScreen`, `ScreenGuard`, route `screen`.
+- **Cashier shell** (`components/Layouts/Sidebar.tsx`): QUICKBITE · POS-01 • who; **Report**, **Menu**, **Store Setup** (admin); SHIFT OPEN, clock, **Lock / Sign Out**; a top bar on phones. Old navbar and Menu | Reports switch removed.
+- **Home**: "Welcome back" with Menu & Register, Shift Reports & Z-Read (+ Store Setup for the admin). Register: 7 : 5 menu / receipt, pill category tabs, two tiles per row; **Payment Settled** box → Next Customer. Kitchen display: Lock / Sign Out instead of Home.
+- **Store Setup admin only**: `vouchers.manage` → admin; `/admin` needs `settings.manage`. Screens tab pairs kiosks only ("Staff PIN" on registers and kitchen screens).
+- Tests: auth (terminal rules, kiosk-only pairing, old KDS tokens) and permissions — 114/114.
+
+**Checked in the browser (1440×900 and 390×844):** cashier at EXPO-01 refused on the sign-in page; Cashier One at POS-01 → Home → Menu → 4 burgers + Student 10% = ₱526.50 → Cash, Exact → Payment Settled ORD-000020 → Report shows it; admin sees Store Setup; chef at EXPO-01 lands on the kitchen display with Lock / Sign Out; manager → vouchers API 403.
+
+---
+
 ## 📋 Planned (in build order)
 
 | Ticket | What | Branch |
 |---|---|---|
-| QB-012 | Cashier shell (sidebar Report / Menu, Home, Payment Settled) · the terminal decides the screen (register ↔ kitchen, PIN on both) · Store Setup admin only | `refactor/forthvargas/page/cashier-shell` |
 | QB-013a | Promotions API: migration, % / ₱ off / special price on chosen items, start–end, expire by themselves; dated menu items | `addFeature/forthvargas/api/promotions` |
 | QB-013b | Promotions tab in Store Setup | `addFeature/forthvargas/page/promotions` |
 

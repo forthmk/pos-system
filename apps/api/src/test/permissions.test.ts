@@ -1,6 +1,6 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { can, PERMISSIONS } from '@pos-system/shared';
+import { can, canSignInAt, PERMISSIONS } from '@pos-system/shared';
 
 // The roles table (design §2.2) — what each role / screen may do.
 
@@ -14,11 +14,24 @@ describe('permissions (design §2.2)', () => {
         }
     });
 
-    test('manager: everything a cashier does plus void, export and vouchers', () => {
-        for (const p of ['orders.settle', 'orders.void', 'reports.export', 'vouchers.manage', 'kds.use'] as const) {
+    test('manager: everything a cashier does plus void and export — Store Setup (vouchers too) is the admin\'s', () => {
+        for (const p of ['orders.settle', 'orders.void', 'reports.export', 'kds.use'] as const) {
             assert.equal(can('manager', p), true, p);
         }
-        assert.equal(can('manager', 'users.manage'), false);
+        for (const p of ['vouchers.manage', 'users.manage', 'menu.edit', 'settings.manage'] as const) {
+            assert.equal(can('manager', p), false, p);
+        }
+        assert.equal(can('admin', 'vouchers.manage'), true);
+    });
+
+    test('the terminal decides the screen: registers for counter staff, kitchen screens for kitchen staff', () => {
+        assert.equal(canSignInAt('cashier', 'pos'), true);
+        assert.equal(canSignInAt('cashier', 'kds'), false);
+        assert.equal(canSignInAt('chef', 'kds'), true);
+        assert.equal(canSignInAt('chef', 'pos'), false);
+        for (const role of ['admin', 'manager'] as const) {
+            assert.equal(canSignInAt(role, 'pos') && canSignInAt(role, 'kds'), true, role);
+        }
     });
 
     test('chef: the kitchen display only', () => {

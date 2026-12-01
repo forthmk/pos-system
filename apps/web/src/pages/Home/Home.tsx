@@ -1,133 +1,85 @@
 import { Link, Navigate } from 'react-router-dom';
-import { ChartColumn, CheckCircle2, ChefHat, MonitorSmartphone, ScanBarcode, Settings2, UserRound } from 'lucide-react';
-import { PERMISSIONS, type Permission } from '@shared/utils';
+import { ChartColumn, LayoutGrid, Settings2, Sparkles, type LucideIcon } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { usePermission } from '../../hooks/usePermission';
+import { SCREEN_HOME, screenOf } from '../../hooks/useScreen';
 
-// Home: who is signed in, at which terminal, and what this role / screen may
-// do (the shared PERMISSIONS table, design §2.2). The Register, Kitchen,
-// Reports and Admin screens are linked from here as each ticket lands.
+// Home of the cashier screens (UI reference "Welcome back"): who is signed in
+// at which register, and a card per module — Menu & Register, Shift Reports &
+// Z-Read, and Store Setup for the admin. Kitchen and kiosk terminals never
+// see it: the terminal decides the screen.
 
-const PERMISSION_LABEL: Record<Permission, string> = {
-    'menu.view': 'See the menu',
-    'menu.edit': 'Edit the menu, prices and extras',
-    'menu.availability': 'Mark items sold out / back in',
-    'orders.create': 'Place orders',
-    'orders.board': 'See the Orders board (Preparing / Ready)',
-    'orders.settle': 'Scan kiosk slips and take payment',
-    'orders.cancel': 'Cancel unpaid orders',
-    'orders.void': 'Void and refund paid orders',
-    'kds.use': 'Use the kitchen display',
-    'shifts.use': 'Open and close shifts',
-    'reports.view': 'See shift sales',
-    'reports.export': 'Export CSV / Z-Read',
-    'vouchers.manage': 'Manage vouchers',
-    'users.manage': 'Manage staff',
-    'terminals.manage': 'Pair kiosks and kitchen screens',
-    'settings.manage': 'Change store settings',
-};
+const ROLE_LABEL = { admin: 'ADMIN', manager: 'MANAGER', cashier: 'CASHIER', chef: 'KITCHEN' } as const;
 
-const ROLE_LABEL = { admin: 'Admin', manager: 'Manager', cashier: 'Cashier', chef: 'Chef' } as const;
+const ModuleCard = ({ to, icon: Icon, title, text, tone }: { to: string; icon: LucideIcon; title: string; text: string; tone: 'orange' | 'navy' }) => (
+    <Link
+        to={to}
+        className={`group flex flex-col gap-6 rounded-3xl bg-white p-7 text-left shadow-sm ring-2 ring-slate-200 transition hover:shadow-xl ${
+            tone === 'orange' ? 'hover:ring-orange-600' : 'hover:ring-slate-900'
+        }`}
+    >
+        <span
+            className={`flex h-14 w-14 items-center justify-center rounded-2xl transition ${
+                tone === 'orange' ? 'bg-orange-50 text-orange-600 group-hover:bg-orange-600 group-hover:text-white' : 'bg-slate-100 text-slate-900 group-hover:bg-slate-900 group-hover:text-white'
+            }`}
+        >
+            <Icon className="h-7 w-7" />
+        </span>
+        <span>
+            <span className="block text-2xl font-black text-slate-900">{title}</span>
+            <span className="mt-1 block text-sm text-slate-500">{text}</span>
+        </span>
+    </Link>
+);
 
 const Home = () => {
     const { principal } = useAuth();
     const { can } = usePermission();
-    if (!principal) return null;
-    // A paired kiosk has one job: the ordering screen.
-    if (principal.kind === 'device' && principal.type === 'kiosk') return <Navigate to="/kiosk" replace />;
-    // …and a paired kitchen screen: the kitchen display.
-    if (principal.kind === 'device' && principal.type === 'kds') return <Navigate to="/kitchen" replace />;
-
-    const isStaff = principal.kind === 'staff';
-    const allowed = (Object.keys(PERMISSIONS) as Permission[]).filter(can);
+    const screen = screenOf(principal);
+    if (!principal || !screen) return null;
+    if (screen !== 'register') return <Navigate to={SCREEN_HOME[screen]} replace />;
+    const staff = principal.kind === 'staff' ? principal : null;
 
     return (
-        <div className="mx-auto max-w-3xl space-y-5 p-4">
-            <section className="flex items-center gap-4 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
-                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-orange-50 text-orange-600">
-                    {isStaff ? <UserRound className="h-7 w-7" /> : <MonitorSmartphone className="h-7 w-7" />}
+        <div className="mx-auto flex min-h-full w-full max-w-5xl flex-col justify-center space-y-8 p-6 sm:p-10">
+            <div className="space-y-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-orange-100 px-3 py-1 font-mono text-xs font-extrabold text-orange-600">
+                    <Sparkles className="h-3.5 w-3.5" />
+                    {staff?.terminal?.code ?? 'NO TERMINAL'} • ACTIVE {staff ? ROLE_LABEL[staff.role] : ''} SESSION
                 </span>
-                <div className="min-w-0">
-                    <h1 className="truncate text-xl font-extrabold text-slate-900">{isStaff ? `Hello, ${principal.name}` : principal.name}</h1>
-                    <p className="text-sm text-slate-500">
-                        {isStaff
-                            ? `${ROLE_LABEL[principal.role]}${principal.terminal ? ` · signed in at ${principal.terminal.code}` : ''}`
-                            : `${principal.type === 'kiosk' ? 'Self-service kiosk' : 'Kitchen display'} · ${principal.code} · signed in with its device code`}
-                    </p>
-                </div>
-            </section>
+                <h1 className="text-3xl font-black tracking-tight text-slate-900 sm:text-4xl">Welcome back, {staff?.name ?? principal.name}</h1>
+                <p className="text-sm text-slate-500">Select a module from the sidebar or launch directly below.</p>
+            </div>
 
-            {can('orders.settle') && (
-                <Link
-                    to="/register"
-                    className="flex items-center gap-4 rounded-3xl bg-slate-900 p-5 text-white shadow-sm transition hover:bg-slate-800"
-                >
-                    <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-500">
-                        <ScanBarcode className="h-7 w-7" />
-                    </span>
-                    <span>
-                        <span className="block text-lg font-extrabold">Cashier Register</span>
-                        <span className="block text-sm text-slate-300">Scan kiosk slips</span>
-                    </span>
-                </Link>
-            )}
-
-            {can('reports.view') && (
-                <Link
-                    to="/reports"
-                    className="flex items-center gap-4 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-200 transition hover:bg-slate-50"
-                >
-                    <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-sky-600 text-white">
-                        <ChartColumn className="h-7 w-7" />
-                    </span>
-                    <span>
-                        <span className="block text-lg font-extrabold text-slate-900">Shift Sales &amp; Z-Reading</span>
-                        <span className="block text-sm text-slate-500">Sales, tenders, close shift, voids, export</span>
-                    </span>
-                </Link>
-            )}
-
-            {can('vouchers.manage') && (
-                <Link
-                    to="/admin"
-                    className="flex items-center gap-4 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-200 transition hover:bg-slate-50"
-                >
-                    <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-700 text-white">
-                        <Settings2 className="h-7 w-7" />
-                    </span>
-                    <span>
-                        <span className="block text-lg font-extrabold text-slate-900">Store Setup</span>
-                        <span className="block text-sm text-slate-500">{can('menu.edit') ? 'Menu, discounts, vouchers, staff, screens, settings' : 'Vouchers'}</span>
-                    </span>
-                </Link>
-            )}
-
-            {can('kds.use') && (
-                <Link
-                    to="/kitchen"
-                    className="flex items-center gap-4 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-200 transition hover:bg-slate-50"
-                >
-                    <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-green-700 text-white">
-                        <ChefHat className="h-7 w-7" />
-                    </span>
-                    <span>
-                        <span className="block text-lg font-extrabold text-slate-900">Kitchen Display</span>
-                        <span className="block text-sm text-slate-500">Paid orders, live — complete, recall, clear served</span>
-                    </span>
-                </Link>
-            )}
-
-            <section className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
-                <h2 className="mb-3 text-sm font-bold uppercase tracking-wider text-slate-500">What you can do here</h2>
-                <ul className="grid gap-2 sm:grid-cols-2">
-                    {allowed.map((p) => (
-                        <li key={p} className="flex items-center gap-2 text-sm text-slate-700">
-                            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
-                            {PERMISSION_LABEL[p]}
-                        </li>
-                    ))}
-                </ul>
-            </section>
+            <div className="grid gap-6 sm:grid-cols-2">
+                {can('orders.settle') && (
+                    <ModuleCard
+                        to="/register"
+                        icon={LayoutGrid}
+                        tone="orange"
+                        title="Menu & Register"
+                        text="Ring up walk-in orders, scan kiosk slips, apply PWD / Senior / Student discounts and vouchers, and settle GCash, Cash or Card."
+                    />
+                )}
+                {can('reports.view') && (
+                    <ModuleCard
+                        to="/reports"
+                        icon={ChartColumn}
+                        tone="navy"
+                        title="Shift Reports & Z-Read"
+                        text="Shift sales, tender reconciliation, cash drawer, voids, and Close Shift with the Z-reading."
+                    />
+                )}
+                {can('settings.manage') && (
+                    <ModuleCard
+                        to="/admin"
+                        icon={Settings2}
+                        tone="navy"
+                        title="Store Setup"
+                        text="Admin only: menu and prices, discounts, vouchers and promotions, staff and PINs, screens and settings."
+                    />
+                )}
+            </div>
         </div>
     );
 };

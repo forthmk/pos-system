@@ -19,8 +19,10 @@ import { useTicketDrag } from './useTicketDrag';
  * their prep time, can be recalled for `kds_recall_minutes`, and leave the
  * screen (and the Orders board) with Clear Served.
  *
- * Station: ?station=<id>, else this KDS screen's own (or the KDS terminal a
- * chef signed in at), else every station — decided by the API.
+ * Kitchen staff open it by signing in with their PIN at a kitchen screen
+ * (the terminal decides the screen); Lock / Sign Out is in the header.
+ * Station: ?station=<id>, else the kitchen terminal they signed in at, else
+ * every station — decided by the API.
  * ────────────────────────────────────────────────────────────────────────── */
 
 const FRESH_SECONDS = 10;
@@ -63,7 +65,7 @@ const Kitchen = () => {
                 stats={data && { ...data.stats, pending: pending.length, completed: completed.length }}
                 now={now}
                 delayMinutes={settings.delay_minutes}
-                showHome={principal?.kind === 'staff'}
+                staffName={principal?.kind === 'staff' ? principal.name : null}
             />
 
             {(error || tickets.isError) && (

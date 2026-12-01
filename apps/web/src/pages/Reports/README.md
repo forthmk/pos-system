@@ -1,6 +1,6 @@
 # pages/Reports — Shift Sales & Z-Reading
 
-Design §5.7, §7.9, decisions 14–18, UI reference "Sales Analytics & Shift Z-Reading Reports". Route `/reports` (`reports.view`), reached from the register's **Menu | Reports** switch (`components/pos/RegisterTabs.tsx`) or the Home card.
+Design §5.7, §7.9, decisions 14–18, UI reference "Sales Analytics & Shift Z-Reading Reports". Route `/reports` (`reports.view`), reached from **Report** in the cashier sidebar (`components/Layouts/Sidebar.tsx`) or the Home card.
 
 | File | What |
 |---|---|
