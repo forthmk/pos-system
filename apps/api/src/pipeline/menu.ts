@@ -3,6 +3,7 @@ import type { KioskMenu, Language, MenuAddon, MenuItem } from '@pos-system/share
 import ApiError from '../apiError';
 import { db } from '../services/database.service';
 import { publish } from './live';
+import { promotionsNow } from './promotions';
 
 /* ──────────────────────────────────────────────────────────────────────────
  * Pipeline · menu — the one place the kiosk, the cashier and (later) the
@@ -12,6 +13,9 @@ import { publish } from './live';
  *                                    `lang` (English when missing), extra
  *                                    price = price_override ?? price,
  *                                    sold-out kept with available: false
+ *                                    prices with the running promotions
+ *                                    (pipeline/promotions); promo-only
+ *                                    items hidden outside their dates
  *   setItemAvailability / setAddonAvailability   sold out / back in
  *
  * The SQL lives in `queries` (one object) so tests can swap a query out.
@@ -89,12 +93,13 @@ export const queries = {
 
 const KIOSK_SETTINGS = ['kiosk_idle_seconds', 'kiosk_reset_seconds', 'kiosk_online_payment', 'awaiting_payment_expiry_minutes'];
 
-export async function readMenu(storeId: number, lang: Language): Promise<KioskMenu> {
-    const [categories, items, addons, settingRows] = await Promise.all([
+export async function readMenu(storeId: number, lang: Language, now: Date = new Date()): Promise<KioskMenu> {
+    const [categories, items, addons, settingRows, promos] = await Promise.all([
         queries.categories(storeId, lang),
         queries.items(storeId, lang),
         queries.itemAddons(storeId, lang),
         queries.settings(storeId, KIOSK_SETTINGS),
+        promotionsNow(storeId, now),
     ]);
 
     const addonsByItem = new Map<number, MenuAddon[]>();
@@ -106,13 +111,18 @@ export async function readMenu(storeId: number, lang: Language): Promise<KioskMe
 
     const itemsByCategory = new Map<number, MenuItem[]>();
     for (const m of items) {
+        if (promos.hidden(m.id)) continue;
         const list = itemsByCategory.get(m.category_id) ?? [];
+        const regular = Number(m.price);
+        const { price, promotion } = promos.priceOf(m.id, regular);
         list.push({
             id: m.id,
             sku: m.sku,
             name: m.name_t ?? m.name,
             description: m.description_t ?? m.description ?? null,
-            price: Number(m.price),
+            price,
+            regular_price: promotion ? regular : null,
+            promotion: promotion ? { id: promotion.id, name: promotion.name, ends_at: promotion.ends_at.toISOString() } : null,
             image_url: m.image_url ?? null,
             is_bestseller: !!m.is_bestseller,
             is_combo: !!m.is_combo,
@@ -135,6 +145,7 @@ export async function readMenu(storeId: number, lang: Language): Promise<KioskMe
             // "Bring this slip to the counter within N minutes" (design §5.9).
             pay_within_minutes: Number(setting.awaiting_payment_expiry_minutes ?? 30),
         },
+        changes_at: promos.changesAt?.toISOString() ?? null,
     };
 }
 

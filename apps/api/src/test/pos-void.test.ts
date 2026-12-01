@@ -28,7 +28,13 @@ const cashier = { kind: 'staff', id: 3, store_id: 1, role: 'cashier', terminal: 
 const body = { manager_username: 'manager', manager_pin: '1111', reason: 'Wrong order' };
 const code = (c: string) => (e: any) => e.statusCode === 409 && e.value?.code === c;
 
+// No promotions unless a test sets them (pipeline/promotions reads the DB otherwise).
+const promotions: Record<string, any> = require('../pipeline/promotions');
+let promoRows: any[] = [];
+
 beforeEach(() => {
+    promoRows = [];
+    promotions.queries.links = async () => promoRows;
     repo.reset();
     auth.reset();
     pipelineStatus.reset();

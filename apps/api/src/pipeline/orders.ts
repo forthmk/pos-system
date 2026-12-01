@@ -12,6 +12,7 @@ import {
 import ApiError from '../apiError';
 import type { DB, OrderDiscounts, OrderItemAddons, OrderItems, Orders } from '../config/database/types.gen';
 import { db } from '../services/database.service';
+import { promotionsNow } from './promotions';
 import { assertMinSpend, type ResolvedDiscount } from './discounts';
 import { announceSentToKitchen } from './kitchen';
 import { publish } from './live';
@@ -28,7 +29,8 @@ import { logEvent, moveStatus, type Actor, type OrderStatus } from './status';
  *     1. same client_ref already saved?  → return that order (no duplicates)
  *     2. merge identical lines, load them from the menu: active, available,
  *        extras offered for that item?                       else 409
- *     3. price with pipeline/pricing (+ discount) — screen prices never used
+ *     3. price with pipeline/pricing (+ discount), item prices with today's
+ *        promotions (pipeline/promotions) — screen prices never used
  *     4. differs from what the screen showed?   → 409 TOTAL_CHANGED
  *     5. payment checked (cash ≥ total, reference no.)
  *     6. one transaction: order number, order, lines, extras (names / prices
@@ -151,17 +153,18 @@ export function mergeLines(lines: OrderLineInput[]): OrderLineInput[] {
     return [...merged.values()];
 }
 
-export async function resolveLines(storeId: number, input: OrderLineInput[]): Promise<ResolvedLine[]> {
+export async function resolveLines(storeId: number, input: OrderLineInput[], now: Date = new Date()): Promise<ResolvedLine[]> {
     const lines = mergeLines(input);
     const ids = [...new Set(lines.map((l) => l.menu_item_id))];
-    const [items, offered] = await Promise.all([queries.items(storeId, ids), queries.itemAddons(ids)]);
+    const [items, offered, promos] = await Promise.all([queries.items(storeId, ids), queries.itemAddons(ids), promotionsNow(storeId, now)]);
     const itemById = new Map(items.map((i) => [i.id, i]));
 
     const unavailable: { menu_item_id: number; name: string | null; addon_id?: number }[] = [];
     const resolved: ResolvedLine[] = [];
     for (const l of lines) {
         const item = itemById.get(l.menu_item_id);
-        if (!item || !item.is_available) {
+        // a promo-only meal outside its dates is off the menu, like a sold-out item
+        if (!item || !item.is_available || promos.hidden(item.id)) {
             unavailable.push({ menu_item_id: l.menu_item_id, name: item?.name ?? null });
             continue;
         }
@@ -171,7 +174,7 @@ export async function resolveLines(storeId: number, input: OrderLineInput[]): Pr
             if (!a || !a.is_active || !a.is_available) unavailable.push({ menu_item_id: l.menu_item_id, name: item.name, addon_id: addonId });
             else addons.push({ id: a.id, name: a.name, price: Number(a.price_override ?? a.price) });
         }
-        resolved.push({ menu_item_id: item.id, sku: item.sku, name: item.name, unit_price: Number(item.price), kds_station_id: item.kds_station_id, addons, quantity: l.quantity });
+        resolved.push({ menu_item_id: item.id, sku: item.sku, name: item.name, unit_price: promos.priceOf(item.id, Number(item.price)).price, kds_station_id: item.kds_station_id, addons, quantity: l.quantity });
     }
     if (unavailable.length) {
         throw new ApiError('Some items are no longer available.', 409, 'lines', { code: 'ITEM_UNAVAILABLE', items: unavailable });

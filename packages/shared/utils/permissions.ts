@@ -37,6 +37,7 @@ export const PERMISSIONS = {
     'reports.view': COUNTER,
     'reports.export': MANAGERS,
     'vouchers.manage': ADMIN,
+    'promotions.manage': ADMIN, // dated offers on menu items (Store Setup)
     'users.manage': ADMIN,
     'terminals.manage': ADMIN,
     'settings.manage': ADMIN,

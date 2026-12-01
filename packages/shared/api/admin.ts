@@ -18,6 +18,8 @@ import type {
     UpdateTerminalBody,
     UpdateUserBody,
     UserRow,
+    PromotionBody,
+    PromotionRow,
     VoucherBody,
     VoucherRow,
 } from '../model';
@@ -35,6 +37,9 @@ export const adminApi = {
 
     discountTypes: () => get<DiscountTypeRow[]>('/admin/discount-types'),
     updateDiscountType: (id: number, body: DiscountTypeBody) => put<Saved>(`/admin/discount-types/${id}`, body),
+    promotions: () => get<PromotionRow[]>('/admin/promotions'),
+    createPromotion: (body: PromotionBody) => post<Saved>('/admin/promotions', body),
+    updatePromotion: (id: number, body: PromotionBody) => put<Saved>(`/admin/promotions/${id}`, body),
     vouchers: () => get<VoucherRow[]>('/admin/vouchers'),
     createVoucher: (body: VoucherBody) => post<Saved>('/admin/vouchers', body),
     updateVoucher: (id: number, body: VoucherBody) => put<Saved>(`/admin/vouchers/${id}`, body),

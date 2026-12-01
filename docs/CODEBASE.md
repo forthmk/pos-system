@@ -61,8 +61,9 @@ pos-system/
 | `20261125_b_menu.ts` | categories, category_translations, menu_items, menu_item_translations, addons, addon_translations, menu_item_addons, combo_components |
 | `20261125_c_discounts.ts` | discount_types, vouchers |
 | `20261125_d_sales.ts` | shifts, orders, order_items, order_item_addons, order_discounts, payments, order_status_events, z_readings |
+| `20261201_a_promotions.ts` | promotions (kind, value, starts_at / ends_at, items_only_during), promotion_items |
 
-23 tables, as in design §6. Column notes: design §6.6.
+25 tables (design §6, plus the two promotion tables). Column notes: design §6.6.
 
 ### 3.2 Adding a migration
 

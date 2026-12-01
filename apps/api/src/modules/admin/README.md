@@ -14,6 +14,7 @@ Design §8.1 `/api/admin/*`. The editing side of everything the screens read: th
 | | POST `/items` · PUT `/items/:id` | `menu.edit` | category, SKU (upper-cased, unique), name, description, price, bestseller, combo, sort, on / off, `addons` (replaces the list, in order), translations |
 | | POST `/addons` · PUT `/addons/:id` | `menu.edit` | name, price, on / off, translations |
 | Discounts | GET `/discount-types` · PUT `/discount-types/:id` | `settings.manage` (admin) | name, sort, on / off; rate only for percent kinds (Student). Senior / PWD 20% is law → 400 |
+| Promotions | GET · POST `/promotions` · PUT `/promotions/:id` | `promotions.manage` (admin) | name, % off (1–100) / ₱ off / special price, start and end (date-time), the menu items it applies to, "items only while it runs" (a seasonal meal), on / off; `status` scheduled · running · ended · off worked out from the dates (it expires by itself); saving tells the screens `menu.changed` |
 | Vouchers | GET · POST `/vouchers` · PUT `/vouchers/:id` | `vouchers.manage` (admin) | code (upper-cased), percent 1–100 or fixed ₱, min spend, valid from / to, max uses, on / off |
 | Staff | GET · POST `/users` · PUT `/users/:id` | `users.manage` (admin) | username (lower-case, unique), name, role, PIN 4–8 digits (bcrypt). 409 `LAST_ADMIN` (keep one active admin), 409 `SELF` (can't switch yourself off) |
 | Screens | GET · POST `/terminals` · PUT `/terminals/:id` | `terminals.manage` (admin) | code, type (kiosk / pos / kds, fixed), name, kitchen station (kds only), on / off |

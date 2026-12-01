@@ -93,6 +93,22 @@ export const updateTerminal = (id: number, v: Record<string, unknown>) => db.upd
 /** Unpair: the screen's device token stops working at once (resolvePrincipal). */
 export const unpairTerminal = (id: number) => db.updateTable('terminals').set({ device_token_hash: null }).where('id', '=', id).execute();
 
+/* ── promotions ────────────────────────────────────────────────────────── */
+
+export const promotions = (storeId: number) =>
+    db.selectFrom('promotions').selectAll().where('store_id', '=', storeId).orderBy('ends_at', 'desc').orderBy('id', 'desc').execute();
+export const promotionItems = async (promotionIds: number[]): Promise<{ promotion_id: number; menu_item_id: number }[]> =>
+    promotionIds.length ? db.selectFrom('promotion_items').select(['promotion_id', 'menu_item_id']).where('promotion_id', 'in', promotionIds).execute() : [];
+export const promotionById = (id: number) => db.selectFrom('promotions').select(['id', 'store_id']).where('id', '=', id).executeTakeFirst();
+export const itemsOfStore = (storeId: number, ids: number[]) =>
+    db.selectFrom('menu_items as m').innerJoin('categories as c', 'c.id', 'm.category_id').select('m.id').where('c.store_id', '=', storeId).where('m.id', 'in', ids).execute();
+export const insertPromotion = async (trx: Trx, v: Record<string, unknown>) => insertId(await trx.insertInto('promotions').values(v as never).executeTakeFirstOrThrow());
+export const updatePromotion = (trx: Trx, id: number, v: Record<string, unknown>) => trx.updateTable('promotions').set(v as never).where('id', '=', id).execute();
+export async function replacePromotionItems(trx: Trx, promotionId: number, itemIds: number[]) {
+    await trx.deleteFrom('promotion_items').where('promotion_id', '=', promotionId).execute();
+    await trx.insertInto('promotion_items').values(itemIds.map((menu_item_id) => ({ promotion_id: promotionId, menu_item_id }))).execute();
+}
+
 /* ── discounts, vouchers ───────────────────────────────────────────────── */
 
 export const discountTypes = (storeId: number) => db.selectFrom('discount_types').selectAll().where('store_id', '=', storeId).orderBy('sort_order').orderBy('id').execute();

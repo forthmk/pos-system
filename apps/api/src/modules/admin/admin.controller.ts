@@ -22,6 +22,11 @@ export const updateItem = update(service.saveItem);
 export const createAddon = create((s, b) => service.saveAddon(s, null, b));
 export const updateAddon = update(service.saveAddon);
 
+// promotions
+export const promotions = read((s) => service.listPromotions(s));
+export const createPromotion = create((s, b) => service.savePromotion(s, null, b));
+export const updatePromotion = update(service.savePromotion);
+
 // discounts, vouchers
 export const discountTypes = read(service.listDiscountTypes);
 export const updateDiscountType = update(service.updateDiscountType);

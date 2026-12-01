@@ -15,7 +15,13 @@ const stub = (name: string, impl: (...a: any[]) => any) => {
     };
 };
 
+// No promotions unless a test sets them (pipeline/promotions reads the DB otherwise).
+const promotions: Record<string, any> = require('../pipeline/promotions');
+let promoRows: any[] = [];
+
 beforeEach(() => {
+    promoRows = [];
+    promotions.queries.links = async () => promoRows;
     Object.assign(menu.queries, original);
     calls = {};
     stub('categories', () => [
@@ -80,6 +86,26 @@ describe('pipeline/menu · readMenu', () => {
 
     test('kiosk settings, with the design defaults for missing keys', async () => {
         assert.deepEqual((await menu.readMenu(1, 'en')).settings, { idle_seconds: 90, reset_seconds: 10, online_payment: false, pay_within_minutes: 30 });
+    });
+});
+
+describe('pipeline/menu · promotions', () => {
+    const now = new Date('2026-12-03T12:00:00+08:00');
+    const promo = (o: Record<string, any>) => ({ id: 1, name: 'Burger Week', kind: 'percent', value: '10.00', starts_at: new Date('2026-12-01T00:00:00+08:00'), ends_at: new Date('2026-12-08T00:00:00+08:00'), items_only_during: 0, menu_item_id: 5, ...o });
+
+    test('a running promotion: today’s price, the usual one struck through, and when the menu changes next', async () => {
+        promoRows = [promo({})];
+        const m = await menu.readMenu(1, 'en', now);
+        const spicy = m.categories[0].items[0];
+        assert.deepEqual([spicy.price, spicy.regular_price, spicy.promotion.name], [135, 150, 'Burger Week']);
+        assert.deepEqual([m.categories[1].items[0].price, m.categories[1].items[0].regular_price, m.categories[1].items[0].promotion], [45, null, null]);
+        assert.equal(m.changes_at, new Date('2026-12-08T00:00:00+08:00').toISOString());
+    });
+
+    test('a promo-only item is off the menu outside its dates (its category too, if it was the only one)', async () => {
+        promoRows = [promo({ menu_item_id: 15, items_only_during: 1, starts_at: new Date('2027-02-13T00:00:00+08:00'), ends_at: new Date('2027-02-15T00:00:00+08:00') })];
+        const m = await menu.readMenu(1, 'en', now);
+        assert.deepEqual(m.categories.map((c: any) => c.code), ['B']);
     });
 });
 
