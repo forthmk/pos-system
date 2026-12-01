@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, Check, ShoppingCart } from 'lucide-react';
+import { ArrowLeft, Check, ShoppingCart, Sparkles } from 'lucide-react';
 import type { MenuItem } from '@shared/model';
 import { ItemPhoto } from './MenuIcon';
 import QtyStepper from './QtyStepper';
@@ -52,10 +52,16 @@ const ItemScreen = ({
                     <section className="overflow-hidden rounded-[2rem] bg-white shadow-sm ring-1 ring-slate-200">
                         <div className="relative aspect-[16/9] max-h-[26rem] w-full overflow-hidden bg-slate-100">
                             <ItemPhoto categoryCode={category.code} imageUrl={item.image_url} glyph="h-1/3 w-1/3" />
-                            {(item.is_bestseller || item.is_combo) && (
-                                <span className="absolute left-5 top-5 rounded-xl bg-slate-950/90 px-3.5 py-1.5 font-kmono text-sm font-bold tracking-wider text-white">
-                                    {item.is_bestseller ? t('kiosk.bestseller') : t('kiosk.combo')}
+                            {item.promotion ? (
+                                <span className="absolute left-5 top-5 flex items-center gap-1.5 rounded-xl bg-orange-600 px-3.5 py-1.5 text-sm font-extrabold text-white shadow-md">
+                                    <Sparkles className="h-4 w-4" /> {item.promotion.name}
                                 </span>
+                            ) : (
+                                (item.is_bestseller || item.is_combo) && (
+                                    <span className="absolute left-5 top-5 rounded-xl bg-slate-950/90 px-3.5 py-1.5 font-kmono text-sm font-bold tracking-wider text-white">
+                                        {item.is_bestseller ? t('kiosk.bestseller') : t('kiosk.combo')}
+                                    </span>
+                                )
                             )}
                         </div>
                         <div className="px-6 pb-7 pt-6 sm:px-10">
@@ -64,7 +70,10 @@ const ItemScreen = ({
                             {item.description && <p className="mt-3 text-lg text-slate-600 sm:text-xl">{item.description}</p>}
                             <div className="mt-6 flex items-center justify-between border-t border-slate-100 pt-6">
                                 <span className="font-kmono text-sm font-semibold tracking-[0.2em] text-slate-400">{t('kiosk.basePrice')}</span>
-                                <span className="font-kmono text-4xl font-extrabold text-orange-600">{peso(item.price)}</span>
+                                <span className="text-right">
+                                    {item.regular_price !== null && <span className="block font-kmono text-lg font-semibold text-slate-400 line-through">{peso(item.regular_price)}</span>}
+                                    <span className="block font-kmono text-4xl font-extrabold text-orange-600">{peso(item.price)}</span>
+                                </span>
                             </div>
                         </div>
                     </section>

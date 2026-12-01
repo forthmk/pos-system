@@ -18,6 +18,7 @@ import {
 import { useAuth } from '../../hooks/useAuth';
 import { useConfirm } from '../../hooks/useConfirm';
 import { useScannerInput } from '../../hooks/useScannerInput';
+import { useRefreshAt } from '../../hooks/useRefreshAt';
 import { LoadingState } from '../../components/ui/Progress';
 import { useLiveFeed } from '../../hooks/useLiveFeed';
 import { friendlyError } from '../../utils/friendlyError';
@@ -45,6 +46,8 @@ const Register = () => {
     const cashierName = principal?.kind === 'staff' ? principal.name : '';
 
     const menu = usePosMenu();
+    // a promotion starting / ending: new prices at that minute
+    useRefreshAt(menu.data?.changes_at, menu.refetch);
     const shift = useCurrentShift();
     const openShift = useOpenShift();
     const types = useDiscountTypes();

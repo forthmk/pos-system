@@ -8,6 +8,7 @@ import { useKioskMenu, usePlaceKioskOrder } from '../../hooks/api/useKiosk';
 import { useAuth } from '../../hooks/useAuth';
 import { useIdleReset } from '../../hooks/useIdleReset';
 import { useLiveFeed } from '../../hooks/useLiveFeed';
+import { useRefreshAt } from '../../hooks/useRefreshAt';
 import { uuid } from '../../utils/uuid';
 import { cartTotals, initialKioskState, kioskReducer, priceLines } from './cart';
 import CartScreen from './components/CartScreen';
@@ -40,6 +41,8 @@ const Kiosk = () => {
     const [screen, setScreen] = useState<Screen>({ name: 'start' });
     const [confirmCancel, setConfirmCancel] = useState(false);
     const menu = useKioskMenu(state.language);
+    // a promotion starting / ending: new prices at that minute
+    useRefreshAt(menu.data?.changes_at, menu.refetch);
     const placeOrder = usePlaceKioskOrder();
     // Live: sold-out items grey out, the Orders board moves, as they happen.
     useLiveFeed();

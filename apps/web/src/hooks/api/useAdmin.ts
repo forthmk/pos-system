@@ -7,6 +7,7 @@ import type {
     CreateUserBody,
     DiscountTypeBody,
     ItemBody,
+    PromotionBody,
     SettingsBody,
     StationBody,
     UpdateTerminalBody,
@@ -44,6 +45,11 @@ export const useSetAvailability = () =>
 export const useDiscountTypesAdmin = (enabled = true) => useQuery({ queryKey: ['admin-discount-types'], queryFn: async () => (await adminApi.discountTypes()).data, enabled });
 export const useUpdateDiscountType = () =>
     useSave(({ id, body }: { id: number; body: DiscountTypeBody }) => adminApi.updateDiscountType(id, body), [['admin-discount-types'], ['pos-discount-types']]);
+/* promotions — a save changes prices / promo meals on the kiosk and register too */
+export const usePromotions = () => useQuery({ queryKey: ['admin-promotions'], queryFn: async () => (await adminApi.promotions()).data });
+export const useSavePromotion = () =>
+    useSave(({ id, body }: Edit<PromotionBody>) => (id ? adminApi.updatePromotion(id, body) : adminApi.createPromotion(body)), [['admin-promotions'], ...MENU]);
+
 export const useVouchers = (enabled = true) => useQuery({ queryKey: ['admin-vouchers'], queryFn: async () => (await adminApi.vouchers()).data, enabled });
 export const useSaveVoucher = () => useSave(({ id, body }: Edit<VoucherBody>) => (id ? adminApi.updateVoucher(id, body) : adminApi.createVoucher(body)), [['admin-vouchers']]);
 
