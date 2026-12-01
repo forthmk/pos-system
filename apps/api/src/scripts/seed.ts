@@ -7,7 +7,7 @@ import { db } from '../services/database.service';
 // 3× Double Smash Burger + 2× Sundae = ₱595). Runs only on an empty database.
 //
 // Dev logins (test values — change them on a real store):
-//   admin   / admin123   (password)      manager / 1111 (PIN)
+//   admin   / 9999 (PIN)                 manager / 1111 (PIN)
 //   cashier / 2222 (PIN)                 chef    / 3333 (PIN)
 
 type Names = { zh: string; ko: string };
@@ -20,25 +20,29 @@ const CATEGORIES: { code: string; name: string; t: Names }[] = [
     { code: 'M', name: 'Combos', t: { zh: '套餐', ko: '세트' } },
 ];
 
-const ITEMS: { sku: string; cat: string; name: string; price: number; best?: boolean; combo?: boolean; t: Names }[] = [
-    { sku: 'C1', cat: 'C', name: 'Crispy Drumsticks (2pc)', price: 145, t: { zh: '脆皮鸡腿（2块）', ko: '크리스피 드럼스틱 (2조각)' } },
-    { sku: 'C2', cat: 'C', name: 'Spicy Buffalo Wings (6pc)', price: 185, t: { zh: '香辣水牛城鸡翅（6块）', ko: '매운 버팔로 윙 (6조각)' } },
+// Kiosk photos for the demo menu (Unsplash); items without one show their
+// category icon. Change them under Store Setup → Menu → Photo.
+const u = (id: string) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=800&q=80`;
+
+const ITEMS: { sku: string; cat: string; name: string; price: number; best?: boolean; combo?: boolean; img?: string; t: Names }[] = [
+    { sku: 'C1', cat: 'C', name: 'Crispy Drumsticks (2pc)', price: 145, img: u('1626645738196-c2a7c87a8f58'), t: { zh: '脆皮鸡腿（2块）', ko: '크리스피 드럼스틱 (2조각)' } },
+    { sku: 'C2', cat: 'C', name: 'Spicy Buffalo Wings (6pc)', price: 185, img: u('1567620832903-9fc6debc209f'), t: { zh: '香辣水牛城鸡翅（6块）', ko: '매운 버팔로 윙 (6조각)' } },
     { sku: 'C3', cat: 'C', name: '4pc Family Chicken Box', price: 280, t: { zh: '家庭炸鸡桶（4块）', ko: '패밀리 치킨 박스 (4조각)' } },
-    { sku: 'B1', cat: 'B', name: 'Double Smash Burger', price: 165, best: true, t: { zh: '双层压饼汉堡', ko: '더블 스매시 버거' } },
+    { sku: 'B1', cat: 'B', name: 'Double Smash Burger', price: 165, best: true, img: u('1553979459-d2229ba7433b'), t: { zh: '双层压饼汉堡', ko: '더블 스매시 버거' } },
     { sku: 'B2', cat: 'B', name: 'Crispy Chicken Burger', price: 135, t: { zh: '脆皮鸡肉汉堡', ko: '크리스피 치킨 버거' } },
     { sku: 'B3', cat: 'B', name: 'Smoky Bacon Melt', price: 175, t: { zh: '烟熏培根芝士汉堡', ko: '스모키 베이컨 멜트' } },
     { sku: 'B4', cat: 'B', name: 'Classic Cheeseburger', price: 110, t: { zh: '经典芝士汉堡', ko: '클래식 치즈버거' } },
-    { sku: 'B5', cat: 'B', name: 'Spicy Burger', price: 150, t: { zh: '香辣汉堡', ko: '스파이시 버거' } },
-    { sku: 'D1', cat: 'D', name: 'Golden Crispy Fries', price: 65, t: { zh: '金黄脆薯条', ko: '골든 크리스피 감자튀김' } },
+    { sku: 'B5', cat: 'B', name: 'Spicy Burger', price: 150, img: u('1568901346375-23c9450c58cd'), t: { zh: '香辣汉堡', ko: '스파이시 버거' } },
+    { sku: 'D1', cat: 'D', name: 'Golden Crispy Fries', price: 65, img: u('1573080496219-bb080dd4f877'), t: { zh: '金黄脆薯条', ko: '골든 크리스피 감자튀김' } },
     { sku: 'D2', cat: 'D', name: 'Loaded Cheese Fries', price: 95, t: { zh: '芝士薯条', ko: '로디드 치즈 감자튀김' } },
-    { sku: 'D3', cat: 'D', name: 'Strawberry Swirl Sundae', price: 50, t: { zh: '草莓圣代', ko: '딸기 스월 선데' } },
-    { sku: 'D4', cat: 'D', name: 'Warm Choco Lava Pie', price: 55, t: { zh: '热巧克力熔岩派', ko: '따뜻한 초코 라바 파이' } },
+    { sku: 'D3', cat: 'D', name: 'Strawberry Swirl Sundae', price: 50, img: u('1563805042-7684c019e1cb'), t: { zh: '草莓圣代', ko: '딸기 스월 선데' } },
+    { sku: 'D4', cat: 'D', name: 'Warm Choco Lava Pie', price: 55, img: u('1606313564200-e75d5e30476c'), t: { zh: '热巧克力熔岩派', ko: '따뜻한 초코 라바 파이' } },
     { sku: 'D5', cat: 'D', name: 'Vanilla Waffle Cone', price: 35, t: { zh: '香草华夫筒', ko: '바닐라 와플콘' } },
     { sku: 'D6', cat: 'D', name: 'Cinnamon Churro Bites', price: 75, t: { zh: '肉桂吉事果', ko: '시나몬 츄러스 바이트' } },
-    { sku: 'R1', cat: 'R', name: 'Iced Cola Fizz', price: 45, t: { zh: '冰可乐', ko: '아이스 콜라' } },
-    { sku: 'R2', cat: 'R', name: 'Tropical Mango Splash', price: 60, t: { zh: '热带芒果饮', ko: '트로피컬 망고 스플래시' } },
+    { sku: 'R1', cat: 'R', name: 'Iced Cola Fizz', price: 45, img: u('1622483767028-3f66f32aef97'), t: { zh: '冰可乐', ko: '아이스 콜라' } },
+    { sku: 'R2', cat: 'R', name: 'Tropical Mango Splash', price: 60, img: u('1513558161293-cdaf765ed2fd'), t: { zh: '热带芒果饮', ko: '트로피컬 망고 스플래시' } },
     { sku: 'R3', cat: 'R', name: 'Iced Caramel Latte', price: 85, t: { zh: '冰焦糖拿铁', ko: '아이스 카라멜 라떼' } },
-    { sku: 'M1', cat: 'M', name: 'Double Smash Meal', price: 245, combo: true, t: { zh: '双层压饼汉堡套餐', ko: '더블 스매시 세트' } },
+    { sku: 'M1', cat: 'M', name: 'Double Smash Meal', price: 245, combo: true, img: u('1594212699903-ec8a3eca50f5'), t: { zh: '双层压饼汉堡套餐', ko: '더블 스매시 세트' } },
 ];
 
 const ADDONS: { name: string; price: number; t: Names }[] = [
@@ -96,7 +100,7 @@ async function main() {
         await trx
             .insertInto('users')
             .values([
-                { store_id: storeId, username: 'admin', name: 'Store Admin', role: 'admin', pin_hash: hash('admin123') },
+                { store_id: storeId, username: 'admin', name: 'Store Admin', role: 'admin', pin_hash: hash('9999') },
                 { store_id: storeId, username: 'manager', name: 'Shift Manager', role: 'manager', pin_hash: hash('1111') },
                 { store_id: storeId, username: 'cashier', name: 'Cashier One', role: 'cashier', pin_hash: hash('2222') },
                 { store_id: storeId, username: 'chef', name: 'Chef One', role: 'chef', pin_hash: hash('3333') },
@@ -146,6 +150,7 @@ async function main() {
                         price: it.price.toFixed(2),
                         is_bestseller: it.best ? 1 : 0,
                         is_combo: it.combo ? 1 : 0,
+                        image_url: it.img ?? null,
                         sort_order: i + 1,
                     })
                     .executeTakeFirstOrThrow(),

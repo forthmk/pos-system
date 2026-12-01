@@ -336,11 +336,30 @@ Max **2 PRs merged per day** into `development`.
 
 ---
 
+### QB-010b — Store Setup screens
+
+| Field | Value |
+|---|---|
+| **Type** | addFeature |
+| **Branch** | `addFeature/forthvargas/page/admin` (cut from QB-010a's branch) |
+| **Layer** | web (+ a photo field in the admin API) |
+| **Status** | 🟠 In Review |
+
+**What was built** (design §8.1; README in `pages/Admin/`):
+- `/admin` **Store Setup** with a tab per area, each shown only to who may use it (`?tab=` in the URL); Home card.
+- **Menu**: categories → items (SKU, price, description, **photo address** for the kiosk, bestseller, combo, extras with special price) → extras; Chinese / Korean names; **Mark sold out**.
+- **Discounts**, **Vouchers**, **Staff** (PIN reset), **Screens** (Pair shows the device code once; Unpair), **Settings** (timers with limits).
+- `menu_items.image_url` editable through `/api/admin/items` (`https://…` only, empty = category icon); seed gives the demo menu Unsplash photos and the admin PIN `9999`.
+
+**Checked in the browser (1440×900, seed admin at POS-01):** every tab opens; item photo saved through the API (bad address → 400) and shown in the dialog preview; screenshots in `docs/ui/10–16`.
+
+---
+
 ## 📋 Planned (in build order)
 
 | Ticket | What | Branch |
 |---|---|---|
-| QB-010b | Admin screens for the above | `addFeature/forthvargas/page/admin` |
+| — | _next tickets are added here_ | |
 
 ---
 

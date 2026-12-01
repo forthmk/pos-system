@@ -9,6 +9,7 @@ const Kiosk = lazy(() => import('../pages/Kiosk/Kiosk'));
 const Register = lazy(() => import('../pages/Register/Register'));
 const Kitchen = lazy(() => import('../pages/Kitchen/Kitchen'));
 const Reports = lazy(() => import('../pages/Reports/Reports'));
+const Admin = lazy(() => import('../pages/Admin/Admin'));
 const Error404 = lazy(() => import('../pages/Error404'));
 
 // layout 'default' = navbar + signed-in only; 'kiosk' = full screen + signed-in
@@ -34,5 +35,7 @@ export const routes: AppRoute[] = [
     { path: '/reports', element: <Reports />, layout: 'default', permission: 'reports.view' },
     // The kitchen display (design §5.5–5.6): a paired KDS screen opens here.
     { path: '/kitchen', element: <Kitchen />, layout: 'kiosk', permission: 'kds.use' },
+    // Store Setup (design §8.1): admins see every tab, managers Vouchers.
+    { path: '/admin', element: <Admin />, layout: 'default', permission: 'vouchers.manage' },
     { path: '*', element: <Error404 />, layout: 'blank' },
 ];

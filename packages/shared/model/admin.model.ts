@@ -38,6 +38,8 @@ export const ItemBodySchema = StrictObject({
     sku: Type.String({ minLength: 1, maxLength: 10, pattern: '^[A-Za-z0-9-]+$' }),
     name: Type.String({ minLength: 1, maxLength: 120 }),
     description: Type.Optional(Type.Union([Type.String({ maxLength: 500 }), Type.Null()])),
+    /** The kiosk photo: a web address (https://…), or null for the category icon. */
+    image_url: Type.Optional(Type.Union([Type.String({ maxLength: 500, pattern: '^https?://\\S+$' }), Type.Null()])),
     price: money,
     is_bestseller: optBool,
     is_combo: optBool,
@@ -67,6 +69,7 @@ export interface AdminItem {
     sku: string;
     name: string;
     description: string | null;
+    image_url: string | null;
     price: number;
     is_bestseller: boolean;
     is_combo: boolean;
