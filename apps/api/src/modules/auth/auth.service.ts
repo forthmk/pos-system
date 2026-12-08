@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto';
 import bcrypt from 'bcryptjs';
-import { can, type AuthDevice, type AuthStaff, type LoginBody, type Permission } from '@pos-system/shared';
+import { can, canSignInAt, type AuthDevice, type AuthStaff, type LoginBody, type Permission } from '@pos-system/shared';
 import ApiError from '../../apiError';
 import type { DeviceToken, Principal, StaffToken, TokenPayload } from '../../types/fastify';
 import { assertNotLocked, recordFailure, recordSuccess } from '../../utils/loginThrottle';
@@ -8,8 +8,9 @@ import * as repository from './auth.repository';
 
 /* ──────────────────────────────────────────────────────────────────────────
  * Who is using the system (design §2.2):
- *   staff    — username + PIN at a register / kitchen screen (login)
- *   screens  — a kiosk / kitchen display paired once by an admin (pair) and
+ *   staff    — username + PIN at a register or a kitchen screen (login); the
+ *              terminal decides the screen and who may use it (TERMINAL_ROLES)
+ *   kiosk    — the self-service screen, paired once by an admin (pair) and
  *              signing itself in with its device token (deviceLogin)
  * and, on every request, who a token belongs to right now (resolvePrincipal).
  * ────────────────────────────────────────────────────────────────────────── */
@@ -64,6 +65,13 @@ export async function login({ username, pin, terminal_code }: LoginBody): Promis
         const found = await repository.getTerminalByCode(user.store_id, terminal_code.trim());
         if (!found || !found.is_active) throw new ApiError('Unknown terminal.', 404, 'terminal_code');
         if (found.type === 'kiosk') throw new ApiError('Staff cannot sign in on the self-service kiosk.', 403, 'terminal_code');
+        if (!canSignInAt(user.role, found.type)) {
+            throw new ApiError(
+                found.type === 'kds' ? 'Cashiers sign in at a register, not a kitchen screen.' : 'Kitchen staff sign in at a kitchen screen, not a register.',
+                403,
+                'terminal_code',
+            );
+        }
         terminal = found;
     }
 
@@ -95,13 +103,16 @@ export async function verifyApprover(username: string, pin: string, permission: 
     return { id: user.id, name: user.name, role: user.role };
 }
 
-/* ── screens (kiosk / kitchen display) ─────────────────────────────────── */
+/* ── the self-service kiosk ────────────────────────────────────────────── */
 
-/** Admin: a new device token for a kiosk / KDS, shown once; only its hash is kept. */
+const KITCHEN_NEEDS_PIN = 'Kitchen screens are not paired — kitchen staff sign in there with their username and PIN.';
+
+/** Admin: a new device token for a kiosk, shown once; only its hash is kept. */
 export async function pair(id: number, storeId: number) {
     const terminal = await repository.getTerminalById(id);
     if (!terminal || terminal.store_id !== storeId) throw new ApiError('Terminal not found.', 404);
     if (terminal.type === 'pos') throw new ApiError('Cashier registers are not paired — staff sign in there with their PIN.', 400, 'id');
+    if (terminal.type === 'kds') throw new ApiError(KITCHEN_NEEDS_PIN, 400, 'id');
     if (!terminal.is_active) throw new ApiError('This terminal is switched off.', 400, 'id');
 
     const deviceToken = `qbd_${randomBytes(32).toString('base64url')}`;
@@ -111,10 +122,12 @@ export async function pair(id: number, storeId: number) {
 
 export const listTerminals = (storeId: number) => repository.listTerminals(storeId);
 
-/** A paired kiosk / KDS screen signs in with its device token. */
+/** A paired kiosk signs in with its device token. A kitchen screen paired
+ * before kitchen sign-in needed a PIN is refused: staff sign in there now. */
 export async function deviceLogin(deviceToken: string): Promise<{ principal: AuthDevice; token: DeviceToken }> {
     const terminal = await repository.getTerminalByTokenHash(hashToken(deviceToken));
-    if (!terminal || !terminal.is_active || terminal.type === 'pos') {
+    if (terminal?.type === 'kds') throw new ApiError(KITCHEN_NEEDS_PIN, 401);
+    if (!terminal || !terminal.is_active || terminal.type !== 'kiosk') {
         throw new ApiError('This screen is not paired. Ask an admin to pair it again.', 401);
     }
     await repository.touchTerminalSeen(terminal.id);
@@ -138,13 +151,15 @@ export async function resolvePrincipal(token: TokenPayload): Promise<Principal> 
         if (token.terminal_id) {
             terminal = (await repository.getTerminalById(token.terminal_id)) ?? null;
             if (!terminal || !terminal.is_active) throw new ApiError(SIGN_IN_AGAIN, 401);
+            // e.g. a cashier made a chef since signing in at a register
+            if (terminal.type !== 'kiosk' && !canSignInAt(user.role, terminal.type)) throw new ApiError(SIGN_IN_AGAIN, 401);
         }
         return staffPrincipal(user, terminal);
     }
     if (token?.kind === 'device') {
         const terminal = await repository.getTerminalById(token.sub);
         const stillPaired = terminal?.is_active && terminal.device_token_hash && pairTag(terminal.device_token_hash) === token.pair;
-        if (!terminal || !stillPaired) throw new ApiError('This screen must be paired again.', 401);
+        if (!terminal || !stillPaired || terminal.type !== 'kiosk') throw new ApiError('This screen must be paired again.', 401);
         return devicePrincipal(terminal);
     }
     throw new ApiError(SIGN_IN_AGAIN, 401);

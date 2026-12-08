@@ -19,10 +19,10 @@ const MenuPanel = ({ categories, onTicket, onPick }: { categories: MenuCategory[
     }, [search, categories, active]);
 
     return (
-        <section className="flex min-h-0 flex-col rounded-3xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
-                <div className="flex flex-wrap rounded-xl ring-1 ring-slate-200">
-                    {categories.map((c, i) => (
+        <section className="flex min-h-0 flex-col rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap gap-1 rounded-xl bg-slate-100 p-1 ring-1 ring-slate-200/80">
+                    {categories.map((c) => (
                         <button
                             key={c.id}
                             type="button"
@@ -30,15 +30,15 @@ const MenuPanel = ({ categories, onTicket, onPick }: { categories: MenuCategory[
                                 setActiveId(c.id);
                                 setSearch('');
                             }}
-                            className={`px-3.5 py-2 text-sm font-bold ${i === 0 ? 'rounded-l-xl' : ''} ${i === categories.length - 1 ? 'rounded-r-xl' : ''} ${
-                                c.id === active?.id && !search ? 'bg-slate-900 text-white' : 'text-slate-700 hover:bg-slate-50'
+                            className={`rounded-lg px-3.5 py-2 text-sm font-extrabold transition ${
+                                c.id === active?.id && !search ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-600 hover:text-slate-950'
                             }`}
                         >
                             {c.id === active?.id && !search ? `${c.code} • ${c.name}` : c.name}
                         </button>
                     ))}
                 </div>
-                <label className="flex w-full items-center gap-2 rounded-xl bg-slate-50 px-3 py-2 ring-1 ring-slate-200 sm:w-56">
+                <label className="flex w-full items-center gap-2 rounded-xl bg-slate-50 px-3 py-2.5 ring-1 ring-slate-200 focus-within:bg-white focus-within:ring-orange-400 sm:w-64">
                     <Search className="h-4 w-4 text-slate-400" />
                     <input
                         value={search}
@@ -49,7 +49,7 @@ const MenuPanel = ({ categories, onTicket, onPick }: { categories: MenuCategory[
                     />
                 </label>
             </div>
-            <div className="mt-4 grid flex-1 auto-rows-min grid-cols-1 gap-3 overflow-y-auto sm:grid-cols-2 xl:grid-cols-3">
+            <div className="mt-4 grid flex-1 auto-rows-min grid-cols-1 gap-3.5 overflow-y-auto pr-0.5 sm:grid-cols-2">
                 {shown.map((item) => {
                     const qty = onTicket.get(item.id) ?? 0;
                     return (
@@ -58,7 +58,9 @@ const MenuPanel = ({ categories, onTicket, onPick }: { categories: MenuCategory[
                             type="button"
                             disabled={!item.available}
                             onClick={() => onPick(item)}
-                            className="relative flex flex-col rounded-2xl p-4 text-left ring-1 ring-slate-200 transition hover:ring-orange-300 disabled:opacity-45"
+                            className={`relative flex flex-col rounded-2xl p-4 text-left ring-1 transition hover:shadow-md active:scale-[0.99] disabled:opacity-45 ${
+                                qty > 0 ? 'bg-orange-50/30 ring-orange-300' : 'bg-white ring-slate-200 hover:ring-slate-300'
+                            }`}
                         >
                             {qty > 0 && <span className="absolute right-3 top-3 rounded-full bg-orange-500 px-2.5 py-0.5 text-sm font-bold text-white">{qty}x</span>}
                             <span className="flex items-center gap-2">

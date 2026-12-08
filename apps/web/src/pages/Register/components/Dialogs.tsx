@@ -233,34 +233,36 @@ export const SettledDialog = ({ order, onPrint, onNext }: { order: OrderSummary 
     const pay = order.payment;
     const rows: [string, React.ReactNode][] = [
         ['Dining Mode:', order.dining_mode === 'IN' ? 'IN (Dine-In)' : 'OUT (Take-Out)'],
-        ['Payment Tender:', <span className="text-sky-600">{pay?.method === 'gcash' ? 'GCash' : pay?.method === 'card' ? 'Card' : 'Cash'}</span>],
+        ['Payment Tender:', <span className="text-[#007DFE]">{pay?.method === 'gcash' ? 'GCash' : pay?.method === 'card' ? 'Card' : 'Cash'}</span>],
         ...(order.discount ? ([['Discount:', `${order.discount.label} −₱${(order.discount.amount + order.discount.vat_removed).toFixed(2)}`]] as [string, string][]) : []),
-        ['Total Charged:', <span className="font-mono">₱{order.total_due.toFixed(2)}</span>],
+        ['Total Charged:', <span className="font-mono text-base">₱{order.total_due.toFixed(2)}</span>],
         ...(pay?.change_due !== null && pay?.change_due !== undefined ? ([['Change:', <span className="font-mono text-emerald-700">₱{pay.change_due.toFixed(2)}</span>]] as [string, React.ReactNode][]) : []),
     ];
     return (
-        <Modal isOpen onClose={onNext} title="Payment">
-            <div className="flex flex-col items-center text-center">
-                <span className="flex h-20 w-20 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
-                    <CircleCheck className="h-11 w-11" />
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="settled-title">
+            <div className="flex w-full max-w-md flex-col items-center rounded-[2rem] bg-white p-7 text-center shadow-2xl ring-1 ring-slate-100 sm:p-8">
+                <span className="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
+                    <Check className="h-8 w-8" strokeWidth={3} />
                 </span>
-                <h2 className="mt-4 text-2xl font-extrabold text-slate-900">Payment Settled</h2>
-                <p className="font-semibold text-slate-500">{order.order_no} • Sent to Kitchen KDS</p>
-                <dl className="mt-5 w-full space-y-2 rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-5 py-4 text-left">
+                <h2 id="settled-title" className="mt-5 text-3xl font-black tracking-tight text-slate-900">
+                    Payment Settled
+                </h2>
+                <p className="mt-1 text-sm font-bold text-slate-500">{order.order_no} • Sent to Kitchen KDS</p>
+                <dl className="mt-6 w-full space-y-3 rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/70 px-5 py-5 text-left text-sm">
                     {rows.map(([k, v]) => (
-                        <div key={k} className="flex justify-between gap-3">
-                            <dt className="text-slate-500">{k}</dt>
-                            <dd className="font-bold text-slate-900">{v}</dd>
+                        <div key={k} className={`flex justify-between gap-3 ${k === 'Total Charged:' ? 'border-t border-slate-200 pt-3' : ''}`}>
+                            <dt className="font-semibold text-slate-500">{k}</dt>
+                            <dd className="font-black text-slate-900">{v}</dd>
                         </div>
                     ))}
                 </dl>
-                <button type="button" onClick={onPrint} className="mt-4 flex items-center gap-2 rounded-xl px-4 py-2 font-bold text-slate-700 ring-1 ring-slate-200">
-                    <Printer className="h-4 w-4" /> Print receipt again
+                <button type="button" onClick={onPrint} className="mt-5 flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50">
+                    <Printer className="h-4 w-4 text-orange-600" /> Print receipt again
                 </button>
-                <button type="button" autoFocus onClick={onNext} className="mt-4 w-full rounded-xl bg-slate-900 py-4 text-lg font-extrabold text-white">
+                <button type="button" autoFocus onClick={onNext} className="mt-5 w-full rounded-2xl bg-[#0B1324] py-4 text-base font-extrabold text-white shadow-lg transition hover:bg-slate-900">
                     Next Customer
                 </button>
             </div>
-        </Modal>
+        </div>
     );
 };

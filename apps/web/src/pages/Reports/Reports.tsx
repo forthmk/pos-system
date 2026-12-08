@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Download, LockKeyhole, Printer } from 'lucide-react';
 import type { AuditRow, ShiftReport } from '@shared/model';
-import RegisterTabs from '../../components/pos/RegisterTabs';
 import { LoadingState } from '../../components/ui/Progress';
 import { useCloseShift, useExportShiftCsv, useShiftReport, useShifts, useVoidOrder } from '../../hooks/api/usePos';
 import { useAuth } from '../../hooks/useAuth';
@@ -95,15 +94,10 @@ const Reports = () => {
     };
 
     return (
-        <div className="mx-auto max-w-[1400px] space-y-5 p-3 sm:p-5">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="text-lg font-extrabold text-slate-900">Sales Analytics &amp; Shift Z-Reading Reports</p>
-                <RegisterTabs />
-            </div>
-
+        <div className="mx-auto max-w-7xl space-y-6 p-4 sm:p-8">
             <div className="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                    <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">Shift Sales &amp; Z-Reading Report</h1>
+                    <h1 className="text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">Shift Sales &amp; Z-Reading Report</h1>
                     <p className="mt-1 text-sm font-medium text-slate-500">
                         Real-time POS &amp; Kiosk consolidated ledger{r ? ` • Terminal ${r.shift.terminal_code} • ${r.shift.cashier_name}` : ''}
                     </p>

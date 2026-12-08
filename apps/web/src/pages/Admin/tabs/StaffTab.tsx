@@ -14,9 +14,9 @@ import { ActiveBadge, AddButton, ErrorText, Field, inputClass, SaveButton, Secti
 
 const ROLE: Record<Role, { label: string; hint: string }> = {
     admin: { label: 'Admin', hint: 'Everything, including this setup' },
-    manager: { label: 'Manager', hint: 'Register, voids, reports, export, vouchers' },
-    cashier: { label: 'Cashier', hint: 'Register, own shift report' },
-    chef: { label: 'Chef', hint: 'Kitchen display' },
+    manager: { label: 'Manager', hint: 'Register or kitchen screen, voids, reports, export' },
+    cashier: { label: 'Cashier', hint: 'Signs in at a register: menu, own shift report' },
+    chef: { label: 'Chef', hint: 'Signs in at a kitchen screen with their PIN' },
 };
 
 const UserDialog = ({ open, user, onClose }: { open: boolean; user: UserRow | null; onClose: () => void }) => {
