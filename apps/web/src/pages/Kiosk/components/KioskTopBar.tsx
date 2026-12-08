@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { ArrowLeftRight, ShoppingCart, UtensilsCrossed } from 'lucide-react';
+import { ArrowLeftRight, ShoppingCart, Utensils } from 'lucide-react';
 import type { Language } from '@shared/model';
 import type { DiningMode } from '../cart';
 
@@ -25,30 +25,30 @@ const KioskTopBar = ({
 }) => {
     const { t } = useTranslation();
     return (
-        <div className="flex items-center justify-between gap-2 border-b border-orange-100 bg-[#FFF8F0] px-3 py-3 sm:px-5">
+        <header className="flex items-center justify-between gap-2 bg-slate-950 px-3 py-3 text-white sm:px-6">
             <div className="flex min-w-0 items-center gap-2">
-                <span className="hidden items-center gap-2 rounded-full bg-orange-500 px-4 py-2 text-sm font-extrabold tracking-wider text-white sm:flex">
-                    <UtensilsCrossed className="h-4 w-4" /> QUICKBITE
+                <span className="flex items-center gap-2 rounded-full bg-orange-600 px-4 py-2 text-xs font-extrabold tracking-wider max-sm:!hidden">
+                    <Utensils className="h-4 w-4" /> QUICKBITE
                 </span>
                 <button
                     type="button"
                     onClick={onToggleMode}
                     aria-label={t('kiosk.switchMode')}
-                    className="flex items-center gap-1.5 rounded-full bg-orange-50 px-3 py-2 text-sm font-bold text-orange-600 ring-1 ring-orange-200"
+                    className="flex items-center gap-2 whitespace-nowrap rounded-full bg-slate-900 px-3 py-2 text-sm font-bold text-orange-400 sm:px-4 ring-1 ring-slate-700 transition hover:ring-orange-500"
                 >
                     {mode === 'IN' ? `${t('kiosk.in')} • ${t('kiosk.dineIn')}` : `${t('kiosk.out')} • ${t('kiosk.takeOut')}`}
-                    <ArrowLeftRight className="h-4 w-4" />
+                    <ArrowLeftRight className="h-4 w-4 text-slate-400" />
                 </button>
             </div>
-            <div className="flex items-center gap-2">
-                <div className="flex rounded-full bg-white p-1 ring-1 ring-slate-200">
+            <div className="flex items-center gap-2 sm:gap-3">
+                <div className="flex rounded-full bg-slate-900 p-1 ring-1 ring-slate-800">
                     {(Object.keys(LANGUAGE_SHORT) as Language[]).map((l) => (
                         <button
                             key={l}
                             type="button"
                             onClick={() => onLanguage(l)}
                             aria-pressed={language === l}
-                            className={`rounded-full px-3 py-1.5 text-sm font-bold ${language === l ? 'bg-orange-500 text-white' : 'text-slate-500'}`}
+                            className={`whitespace-nowrap rounded-full px-2.5 py-1.5 text-xs font-bold transition sm:px-3 sm:text-sm ${language === l ? 'bg-orange-600 text-white' : 'text-slate-400 hover:text-white'}`}
                         >
                             {LANGUAGE_SHORT[l]}
                         </button>
@@ -58,15 +58,13 @@ const KioskTopBar = ({
                     type="button"
                     onClick={onCart}
                     aria-label={t('kiosk.viewCart')}
-                    className="relative flex h-12 w-12 items-center justify-center rounded-2xl bg-white ring-1 ring-slate-200"
+                    className="relative flex h-11 w-11 items-center justify-center rounded-full bg-slate-900 ring-1 ring-slate-700 transition hover:ring-orange-500"
                 >
-                    <ShoppingCart className="h-6 w-6 text-slate-800" />
-                    <span className="absolute -right-2 -top-2 flex h-6 min-w-6 items-center justify-center rounded-full bg-orange-500 px-1.5 text-xs font-bold text-white">
-                        {count}
-                    </span>
+                    <ShoppingCart className="h-5 w-5" />
+                    <span className="absolute -right-1.5 -top-1.5 flex h-6 min-w-6 items-center justify-center rounded-full bg-orange-600 px-1.5 font-kmono text-xs font-extrabold">{count}</span>
                 </button>
             </div>
-        </div>
+        </header>
     );
 };
 

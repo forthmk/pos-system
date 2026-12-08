@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Check, Printer } from 'lucide-react';
+import { CircleCheck, Printer } from 'lucide-react';
 import { kioskApi } from '@shared/api';
 import type { OrderSummary } from '@shared/model';
 import { formatSlipCode } from '@shared/utils';
@@ -52,54 +52,70 @@ const OrderSentScreen = ({ order, resetSeconds, payWithinMinutes, terminalCode, 
 
     const payAtCounter = order.status === 'awaiting_payment';
     const rows: [string, React.ReactNode][] = [
-        [t('kiosk.diningMode'), order.dining_mode === 'IN' ? `${t('kiosk.in')} (${t('kiosk.dineIn')})` : `${t('kiosk.out')} (${t('kiosk.takeOut')})`],
-        [t('kiosk.payment'), <span className="text-sky-600">{t(`kiosk.${order.payment_method}`)}</span>],
+        [t('kiosk.diningMode'), order.dining_mode === 'IN' ? `${t('kiosk.in')} — ${t('kiosk.dineIn')}` : `${t('kiosk.out')} — ${t('kiosk.takeOut')}`],
+        [t('kiosk.payment'), t(`kiosk.${order.payment_method}`)],
         [t('kiosk.itemsOrdered'), t('kiosk.items', { count: order.item_count })],
-        [payAtCounter ? t('kiosk.totalToPay') : t('kiosk.totalPaid'), <span className="text-emerald-600">{peso(order.total_due)}</span>],
-        [t('kiosk.time'), new Date(order.placed_at).toLocaleTimeString('en-PH', { hour: '2-digit', minute: '2-digit' })],
     ];
 
     return (
-        <div className="flex min-h-dvh items-center justify-center bg-[#FFF8F0] px-5 py-8">
-            <div className="w-full max-w-xl overflow-hidden rounded-[2rem] bg-white shadow-xl shadow-orange-900/5 ring-1 ring-orange-100">
-                <div className="h-3 bg-orange-500" />
-                <div className="flex flex-col items-center px-6 pb-8 pt-8 text-center sm:px-10">
-                    <span className="flex h-24 w-24 items-center justify-center rounded-full bg-orange-50 text-orange-500">
-                        <Check className="h-12 w-12" strokeWidth={3} />
-                    </span>
-                    <h1 className="mt-5 text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">{t('kiosk.orderSent')}</h1>
-                    <p className="mt-2 text-xl font-bold text-orange-600">
-                        {t('kiosk.orderNumber', { number: order.display_no })} • {payAtCounter ? t('kiosk.payAtCounter') : t('kiosk.preparingNow')}
-                    </p>
-                    <p className="mt-6 text-sm font-bold uppercase tracking-[0.2em] text-slate-400">{t('kiosk.yourNumber')}</p>
-                    <p className="text-7xl font-extrabold tabular-nums tracking-tight text-slate-900">{order.display_no}</p>
+        <div className="flex min-h-dvh items-center justify-center bg-[#F8F7F4] px-4 py-8">
+            <div className="w-full max-w-xl rounded-[2.5rem] bg-white px-6 pb-8 pt-10 text-center shadow-2xl shadow-slate-900/10 ring-1 ring-slate-200 sm:px-12">
+                <span className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200">
+                    <CircleCheck className="h-11 w-11" strokeWidth={2.25} />
+                </span>
+                <h1 className="mt-6 text-4xl font-black tracking-tight text-slate-950 sm:text-5xl">{t('kiosk.orderSent')}</h1>
+                <p className="mt-2 text-lg font-bold text-orange-600 sm:text-xl">
+                    {t('kiosk.orderNumber', { number: order.display_no })} • {payAtCounter ? t('kiosk.payAtCounter') : t('kiosk.preparingNow')}
+                </p>
 
-                    <dl className="mt-6 w-full space-y-3 rounded-3xl border-2 border-dashed border-slate-200 bg-[#FFFCF8] px-6 py-5 text-left">
-                        {rows.map(([label, value]) => (
-                            <div key={label} className="flex items-center justify-between gap-4">
-                                <dt className="text-sm font-bold uppercase tracking-wider text-slate-400">{label}</dt>
-                                <dd className="text-right text-lg font-extrabold uppercase text-slate-900">{value}</dd>
-                            </div>
-                        ))}
-                    </dl>
-
-                    {order.slip_code && (
-                        <div className="mt-5 flex flex-col items-center">
-                            <Barcode value={order.slip_code} height={56} />
-                            <span className="mt-1 font-mono text-sm font-bold text-slate-700">{formatSlipCode(order.slip_code)}</span>
-                        </div>
-                    )}
-                    {payAtCounter && <p className="mt-4 text-base font-semibold text-slate-600">{t('kiosk.bringSlip', { minutes: payWithinMinutes })}</p>}
-                    {order.slip_code && (
-                        <button type="button" onClick={() => void print()} className="mt-4 flex items-center gap-2 rounded-2xl bg-white px-5 py-3 text-base font-bold text-slate-700 ring-1 ring-slate-200">
-                            <Printer className="h-5 w-5" /> {t('kiosk.reprintSlip')}
-                        </button>
-                    )}
-
-                    <button type="button" onClick={onDone} className="mt-6 w-full rounded-3xl bg-slate-900 py-5 text-xl font-extrabold text-white">
-                        {t('kiosk.startNewOrder', { seconds: left })}
-                    </button>
+                <div className="mt-7 rounded-3xl bg-slate-950 px-6 py-6">
+                    <p className="font-kmono text-xs font-bold uppercase tracking-[0.3em] text-slate-400 sm:text-sm">{t('kiosk.yourNumber')}</p>
+                    <p className="mt-1 font-kmono text-6xl font-extrabold tracking-wider text-white tabular-nums sm:text-7xl">{order.display_no}</p>
                 </div>
+
+                <dl className="mt-6 rounded-3xl border-2 border-dashed border-slate-200 bg-[#F8F7F4] px-6 py-5 text-left">
+                    {rows.map(([label, value]) => (
+                        <div key={label} className="flex items-center justify-between gap-4 py-2">
+                            <dt className="font-kmono text-sm font-semibold uppercase tracking-wider text-slate-400">{label}</dt>
+                            <dd className="text-right text-lg font-extrabold uppercase text-slate-950">{value}</dd>
+                        </div>
+                    ))}
+                    <div className="mt-2 flex items-center justify-between gap-4 border-t border-slate-200 pt-4">
+                        <dt className="font-kmono text-sm font-bold uppercase tracking-wider text-slate-600">{payAtCounter ? t('kiosk.totalToPay') : t('kiosk.totalPaid')}</dt>
+                        <dd className="font-kmono text-3xl font-extrabold text-emerald-600">{peso(order.total_due)}</dd>
+                    </div>
+                    <div className="flex items-center justify-between gap-4 py-2">
+                        <dt className="font-kmono text-sm font-semibold uppercase tracking-wider text-slate-400">{t('kiosk.time')}</dt>
+                        <dd className="font-kmono text-lg font-bold text-slate-800">
+                            {new Date(order.placed_at).toLocaleTimeString('en-PH', { hour: '2-digit', minute: '2-digit' })}
+                        </dd>
+                    </div>
+                </dl>
+
+                {order.slip_code && (
+                    <div className="mt-6 flex flex-col items-center">
+                        <Barcode value={order.slip_code} height={64} />
+                        <span className="mt-2 font-kmono text-base font-bold tracking-[0.2em] text-slate-700">{formatSlipCode(order.slip_code)}</span>
+                    </div>
+                )}
+                {payAtCounter && <p className="mx-auto mt-4 max-w-sm text-base font-medium text-slate-500">{t('kiosk.bringSlip', { minutes: payWithinMinutes })}</p>}
+                {order.slip_code && (
+                    <button
+                        type="button"
+                        onClick={() => void print()}
+                        className="mx-auto mt-5 flex items-center gap-2.5 rounded-2xl bg-white px-6 py-3.5 text-base font-bold text-slate-900 ring-1 ring-slate-300 transition active:scale-95"
+                    >
+                        <Printer className="h-5 w-5 text-orange-600" /> {t('kiosk.reprintSlip')}
+                    </button>
+                )}
+
+                <button
+                    type="button"
+                    onClick={onDone}
+                    className="mt-7 w-full rounded-3xl bg-linear-to-r from-orange-600 to-orange-500 py-5 text-xl font-extrabold text-white shadow-xl shadow-orange-600/25 transition active:scale-[0.99] sm:text-2xl"
+                >
+                    {t('kiosk.startNewOrder', { seconds: left })}
+                </button>
             </div>
         </div>
     );

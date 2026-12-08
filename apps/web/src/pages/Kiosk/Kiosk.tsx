@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { Language, MenuItem, OrderSummary } from '@shared/model';
+import type { Language, MenuCategory, MenuItem, OrderSummary } from '@shared/model';
 import ConfirmDialog from '../../components/dialogs/ConfirmDialog';
 import { LoadingState } from '../../components/ui/Progress';
 import { useOrdersBoard } from '../../hooks/api/useKds';
@@ -27,7 +27,7 @@ import StartScreen from './components/StartScreen';
 type Screen =
     | { name: 'start' }
     | { name: 'menu' }
-    | { name: 'item'; item: MenuItem; categoryCode: string }
+    | { name: 'item'; item: MenuItem; category: Pick<MenuCategory, 'code' | 'name'> }
     | { name: 'cart' }
     | { name: 'sent'; order: OrderSummary };
 
@@ -128,12 +128,12 @@ const Kiosk = () => {
             />
         );
     } else if (menu.isLoading) {
-        page = <LoadingState fullPage label={t('kiosk.loading')} className="min-h-dvh bg-[#FFF8F0]" />;
+        page = <LoadingState fullPage label={t('kiosk.loading')} className="min-h-dvh bg-[#F8F7F4]" />;
     } else if (!menu.data) {
         page = (
-            <div className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-[#FFF8F0] px-6 text-center">
+            <div className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-[#F8F7F4] px-6 text-center">
                 <p className="max-w-md text-xl font-bold text-slate-800">{t('kiosk.menuError')}</p>
-                <button type="button" onClick={() => menu.refetch()} className="rounded-2xl bg-orange-500 px-6 py-3 text-lg font-bold text-white">
+                <button type="button" onClick={() => menu.refetch()} className="rounded-2xl bg-orange-600 px-6 py-3 text-lg font-bold text-white">
                     {t('kiosk.tryAgain')}
                 </button>
             </div>
@@ -143,7 +143,7 @@ const Kiosk = () => {
             <ItemScreen
                 key={screen.item.id}
                 item={screen.item}
-                categoryCode={screen.categoryCode}
+                category={screen.category}
                 cartCount={count}
                 onBack={() => setScreen({ name: 'menu' })}
                 onAdd={(quantity, addon_ids) => {
@@ -183,7 +183,7 @@ const Kiosk = () => {
                 categories={menu.data.categories}
                 count={count}
                 total={total}
-                onPick={(item, categoryCode) => setScreen({ name: 'item', item, categoryCode })}
+                onPick={(item, category) => setScreen({ name: 'item', item, category: { code: category.code, name: category.name } })}
                 onCancel={() => (count > 0 ? setConfirmCancel(true) : startOver())}
                 onCart={() => setScreen({ name: 'cart' })}
             />
@@ -191,7 +191,7 @@ const Kiosk = () => {
     }
 
     return (
-        <>
+        <div className="font-kiosk text-slate-950 antialiased">
             {page}
             {boardOpen && screen.name === 'start' && <OrdersBoard board={board.data} onClose={closeBoard} />}
             <ConfirmDialog
@@ -214,7 +214,7 @@ const Kiosk = () => {
                 cancelLabel={t('kiosk.keepOrdering')}
                 tone="primary"
             />
-        </>
+        </div>
     );
 };
 
