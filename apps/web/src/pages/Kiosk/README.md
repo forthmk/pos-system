@@ -25,7 +25,7 @@ images.ts            the IN / OUT card pictures
 
 Look: warm off-white `#F8F7F4`, slate-950 bars, orange-600 accents; fonts `font-kiosk` (Inter) and
 `font-kmono` (JetBrains Mono, labels and prices) — loaded in `index.html`, tokens in `tailwind.css`.
-Item photos come from `menu_items.image_url` (Store Setup → Menu → Photo). darwin-ui's stylesheet also
+Item photos come from `menu_items.image_url` (Store Setup → Menu → Photo). A running promotion (Store Setup → Promotions) shows its name as the card badge and the usual price struck through; the menu is read again at `changes_at` (`hooks/useRefreshAt.ts`) so prices change the minute a promotion starts or ends. darwin-ui's stylesheet also
 defines `.hidden` / `.flex` after Tailwind's, so responsive hiding here uses `max-sm:!hidden`.
 
 Text is in `public/locales/{en,zh,ko}/translation.json` under `kiosk.*`; menu names come from the API in the chosen language. Data: `useKioskMenu(lang)` (`hooks/api/useKiosk.ts`), `useOrdersBoard()` (`hooks/api/useKds.ts`), both refreshed live by `useLiveFeed()` (sold out greys at once; the board moves as the kitchen bumps). Idle reset: `hooks/useIdleReset.ts`.

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChevronRight, Plus, ShoppingCart } from 'lucide-react';
+import { ChevronRight, Plus, ShoppingCart, Sparkles } from 'lucide-react';
 import type { MenuCategory, MenuItem } from '@shared/model';
 import { ItemPhoto } from './MenuIcon';
 import { peso } from '../cart';
@@ -83,10 +83,17 @@ const MenuScreen = ({
                                             <span className="block h-full w-full transition duration-500 group-hover:scale-105">
                                                 <ItemPhoto categoryCode={active.code} imageUrl={item.image_url} />
                                             </span>
-                                            {(item.is_bestseller || item.is_combo) && (
-                                                <span className="absolute left-4 top-4 rounded-xl bg-slate-950/90 px-3 py-1.5 font-kmono text-xs font-bold tracking-wider text-white">
-                                                    {item.is_bestseller ? t('kiosk.bestseller') : t('kiosk.combo')}
+                                            {item.promotion ? (
+                                                <span className="absolute left-4 top-4 flex max-w-[85%] items-center gap-1.5 rounded-xl bg-orange-600 px-3 py-1.5 text-xs font-extrabold text-white shadow-md">
+                                                    <Sparkles className="h-3.5 w-3.5 shrink-0" />
+                                                    <span className="truncate">{item.promotion.name}</span>
                                                 </span>
+                                            ) : (
+                                                (item.is_bestseller || item.is_combo) && (
+                                                    <span className="absolute left-4 top-4 rounded-xl bg-slate-950/90 px-3 py-1.5 font-kmono text-xs font-bold tracking-wider text-white">
+                                                        {item.is_bestseller ? t('kiosk.bestseller') : t('kiosk.combo')}
+                                                    </span>
+                                                )
                                             )}
                                             {!item.available && (
                                                 <span className="absolute inset-0 flex items-center justify-center bg-white/55">
@@ -100,7 +107,8 @@ const MenuScreen = ({
                                             <span className="mt-auto flex items-end justify-between gap-3 pt-5">
                                                 <span>
                                                     <span className="block font-kmono text-[11px] font-semibold tracking-[0.2em] text-slate-400">{t('kiosk.price')}</span>
-                                                    <span className="block font-kmono text-2xl font-extrabold text-slate-950 sm:text-3xl">{peso(item.price)}</span>
+                                                    {item.regular_price !== null && <span className="block font-kmono text-sm font-semibold text-slate-400 line-through">{peso(item.regular_price)}</span>}
+                                                    <span className={`block font-kmono text-2xl font-extrabold sm:text-3xl ${item.regular_price !== null ? 'text-orange-600' : 'text-slate-950'}`}>{peso(item.price)}</span>
                                                 </span>
                                                 {item.available && (
                                                     <span className="flex items-center gap-1.5 rounded-2xl bg-slate-950 px-4 py-3 text-base font-bold text-white transition group-hover:bg-orange-600">

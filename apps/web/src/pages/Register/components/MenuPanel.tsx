@@ -65,12 +65,21 @@ const MenuPanel = ({ categories, onTicket, onPick }: { categories: MenuCategory[
                             {qty > 0 && <span className="absolute right-3 top-3 rounded-full bg-orange-500 px-2.5 py-0.5 text-sm font-bold text-white">{qty}x</span>}
                             <span className="flex items-center gap-2">
                                 <span className="rounded-md bg-slate-900 px-2 py-0.5 font-mono text-xs font-bold text-white">{item.sku}</span>
-                                {item.is_bestseller && <span className="rounded-md bg-orange-50 px-2 py-0.5 text-[10px] font-extrabold tracking-wider text-orange-600">BESTSELLER</span>}
+                                {item.promotion ? (
+                                    <span className="truncate rounded-md bg-orange-600 px-2 py-0.5 text-[10px] font-extrabold tracking-wider text-white" title={`Until ${new Date(item.promotion.ends_at).toLocaleString('en-PH')}`}>
+                                        {item.promotion.name.toUpperCase()}
+                                    </span>
+                                ) : (
+                                    item.is_bestseller && <span className="rounded-md bg-orange-50 px-2 py-0.5 text-[10px] font-extrabold tracking-wider text-orange-600">BESTSELLER</span>
+                                )}
                                 {!item.available && <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-extrabold tracking-wider text-slate-500">SOLD OUT</span>}
                             </span>
                             <span className="mt-2 min-h-10 font-bold leading-tight text-slate-900">{item.name}</span>
                             <span className="mt-3 flex items-center justify-between border-t border-slate-100 pt-3">
-                                <span className="font-mono text-lg font-extrabold text-slate-900">{peso(item.price)}</span>
+                                <span className="flex items-baseline gap-2">
+                                    <span className={`font-mono text-lg font-extrabold ${item.regular_price !== null ? 'text-orange-600' : 'text-slate-900'}`}>{peso(item.price)}</span>
+                                    {item.regular_price !== null && <s className="font-mono text-sm text-slate-400">{peso(item.regular_price)}</s>}
+                                </span>
                                 <span className="text-sm font-bold text-orange-600">+ Add</span>
                             </span>
                         </button>

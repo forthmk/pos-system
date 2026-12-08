@@ -5,6 +5,7 @@ Design §8.1 `/api/admin/*`. Route `/admin` (`settings.manage` — **the admin o
 | Tab | File | Permission | What |
 |---|---|---|---|
 | Menu | `tabs/MenuTab.tsx` + `tabs/MenuDialogs.tsx` | `menu.edit` | categories (code, name, kitchen station, order, on / off) → items (SKU, price, description, bestseller, combo, extras with special price) → extras; Chinese / Korean names (empty = English); **Mark sold out** for today |
+| Promotions | `tabs/PromotionsTab.tsx` | `promotions.manage` | name, % off / ₱ off / special price, start and end (date-time), the items or meals it applies to (with the promo price beside each), "only on the menu while it runs" (seasonal meal), on / off; Running · Scheduled · Ended · Off — **it starts and expires by itself** |
 | Discounts | `tabs/DiscountsTab.tsx` | `settings.manage` | the register's discount buttons: name, order, on / off; Student % (Senior / PWD 20% is law) |
 | Vouchers | `tabs/VouchersTab.tsx` | `vouchers.manage` | % or ₱ off, minimum spend, valid dates (to the end of the day), max uses, used count |
 | Staff | `tabs/StaffTab.tsx` | `users.manage` | username (fixed after creation), name, role, PIN (4–8 digits; reset, never shown), on / off |

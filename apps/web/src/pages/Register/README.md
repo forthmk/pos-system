@@ -21,3 +21,5 @@ components/
 Rules: one discount at a time (tap it again to remove); a scanned kiosk order keeps its IN / OUT and prices (CLEAR to ring up a new ticket); PROCEED is enabled only when the cash covers the total or a 6+ character reference is typed; one `client_ref` per ticket so a retried PROCEED can't charge twice.
 
 Data: `hooks/api/usePos.ts`, refreshed live by `useLiveFeed()` — a new kiosk order, a slip scanned at another register or a sold-out item shows at once. Server: `apps/api/src/modules/pos`. The cashier sidebar (`components/Layouts/Sidebar.tsx`: Report · Menu · Store Setup for the admin, shift badge, Lock / Sign Out) opens `pages/Reports` — shift report, Close Shift + Z-reading, Void, Export. Payment Settled: `SettledDialog` (Next Customer).
+
+Promotions: a tile shows the promotion's name and the usual price struck through; the menu is read again when one starts or ends (`useRefreshAt(menu.changes_at)`). The server prices the order with the same promotion.

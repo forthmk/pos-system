@@ -413,11 +413,27 @@ Max **2 PRs merged per day** into `development`.
 
 ---
 
+### QB-013b — Promotions screens
+
+| Field | Value |
+|---|---|
+| **Type** | addFeature |
+| **Branch** | `addFeature/forthvargas/page/promotions` (cut from QB-013a's branch) |
+| **Layer** | web |
+| **Status** | 🟠 In Review |
+
+**What was built** (README in `pages/Admin/`):
+- Store Setup → **Promotions** tab (admin): list with Running · Scheduled · Ended · Off (worked out from the dates, so it flips to Ended by itself), offer, dates, items; dialog: name, Percent off / Pesos off / Special price, Starts / Ends (date + time), the items or meals (each with its promo price), "Only on the menu while it runs", on / off.
+- Kiosk and register: the promotion's name as the badge, today's price in orange, the usual price struck through; both read the menu again at `changes_at` (`hooks/useRefreshAt.ts`).
+
+**Checked in the browser:** Burger Week (10% off, running) → register tiles ₱148.50 ~~₱165~~ … ₱99 ~~₱110~~; kiosk cards and item screen with the "Burger Week" badge; new "Valentine's Day Meal" ₱199 special price on the Double Smash Meal, Feb 13 → 15 2027 → listed as Scheduled. Screenshots `docs/ui/23–27`.
+
+---
+
 ## 📋 Planned (in build order)
 
 | Ticket | What | Branch |
 |---|---|---|
-| QB-013b | Promotions tab in Store Setup; promo prices on kiosk and register (struck-through price, badge), menu re-read at `changes_at` | `addFeature/forthvargas/page/promotions` |
 
 ---
 

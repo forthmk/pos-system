@@ -13,6 +13,7 @@ import { usePermission } from '../../hooks/usePermission';
  * ────────────────────────────────────────────────────────────────────────── */
 
 const MenuTab = lazy(() => import('./tabs/MenuTab'));
+const PromotionsTab = lazy(() => import('./tabs/PromotionsTab'));
 const DiscountsTab = lazy(() => import('./tabs/DiscountsTab'));
 const VouchersTab = lazy(() => import('./tabs/VouchersTab'));
 const StaffTab = lazy(() => import('./tabs/StaffTab'));
@@ -21,6 +22,7 @@ const SettingsTab = lazy(() => import('./tabs/SettingsTab'));
 
 const TABS: { key: string; label: string; permission: Permission; Tab: React.ComponentType }[] = [
     { key: 'menu', label: 'Menu', permission: 'menu.edit', Tab: MenuTab },
+    { key: 'promotions', label: 'Promotions', permission: 'promotions.manage', Tab: PromotionsTab },
     { key: 'discounts', label: 'Discounts', permission: 'settings.manage', Tab: DiscountsTab },
     { key: 'vouchers', label: 'Vouchers', permission: 'vouchers.manage', Tab: VouchersTab },
     { key: 'staff', label: 'Staff', permission: 'users.manage', Tab: StaffTab },
@@ -40,7 +42,7 @@ const Admin = () => {
         <div className="mx-auto max-w-[1400px] space-y-5 p-3 sm:p-5">
             <div>
                 <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">Store Setup</h1>
-                <p className="mt-1 text-sm font-medium text-slate-500">Menu, discounts, vouchers, staff, screens and settings. Nothing is deleted — switch it off instead.</p>
+                <p className="mt-1 text-sm font-medium text-slate-500">Menu, promotions, discounts, vouchers, staff, screens and settings. Nothing is deleted — switch it off instead.</p>
             </div>
             <nav className="flex gap-1 overflow-x-auto rounded-xl bg-slate-100 p-1 ring-1 ring-slate-200" aria-label="Setup sections">
                 {tabs.map((t) => (
