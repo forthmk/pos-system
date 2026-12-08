@@ -30,6 +30,8 @@ const REFRESH: Record<string, string[][]> = {
     'order.recalled': [['kds-tickets'], ['orders-board']],
     'order.cleared': [['kds-tickets'], ['orders-board']],
     'menu.availability': [['kiosk-menu'], ['pos-menu']],
+    'menu.changed': [['kiosk-menu'], ['pos-menu'], ['admin-menu']],
+    'settings.changed': [['kiosk-menu'], ['kds-tickets'], ['admin-settings']],
 };
 const EVERYTHING = [...new Set(Object.values(REFRESH).flat().map((k) => k[0]))].map((k) => [k]);
 
