@@ -10,6 +10,9 @@ import {
     type DiscountTypeBody,
     type DiscountTypeRow,
     type ItemBody,
+    promotionStatus,
+    type PromotionBody,
+    type PromotionRow,
     type KdsStationRow,
     type SettingKey,
     type SettingsBody,
@@ -307,6 +310,54 @@ export async function updateDiscountType(storeId: number, id: number, body: Disc
     }
     await repository.updateDiscountType(id, clean({ name: body.name?.trim(), rate: body.rate?.toFixed(4), sort_order: body.sort_order, is_active: flag(body.is_active) }));
     return { id };
+}
+
+/* ── promotions ─────────────────────────────────────────────────────────── */
+
+export async function listPromotions(storeId: number, now: Date = new Date()): Promise<PromotionRow[]> {
+    const rows = await repository.promotions(storeId);
+    const links = await repository.promotionItems(rows.map((p) => p.id));
+    return rows.map((p) => ({
+        id: p.id,
+        name: p.name,
+        kind: p.kind,
+        value: Number(p.value),
+        starts_at: new Date(p.starts_at).toISOString(),
+        ends_at: new Date(p.ends_at).toISOString(),
+        items_only_during: !!p.items_only_during,
+        is_active: !!p.is_active,
+        // works itself out from the dates: it starts and expires by itself
+        status: promotionStatus({ starts_at: p.starts_at, ends_at: p.ends_at, is_active: !!p.is_active }, now),
+        menu_item_ids: links.filter((l) => l.promotion_id === p.id).map((l) => l.menu_item_id),
+    }));
+}
+
+export async function savePromotion(storeId: number, id: number | null, body: PromotionBody) {
+    if (id) ownedBy(await repository.promotionById(id), storeId, 'Promotion');
+    if (body.kind === 'percent' && body.value > 100) throw new ApiError('A percent promotion is 1–100% off.', 400, 'value');
+    const starts = new Date(body.starts_at);
+    const ends = new Date(body.ends_at);
+    if (ends <= starts) throw new ApiError('The end must be after the start.', 400, 'ends_at');
+    const itemIds = [...new Set(body.menu_item_ids)];
+    if ((await repository.itemsOfStore(storeId, itemIds)).length !== itemIds.length) throw new ApiError('Menu item not found.', 404, 'menu_item_ids');
+    const values = clean({
+        name: body.name.trim(),
+        kind: body.kind,
+        value: body.value.toFixed(2),
+        starts_at: starts,
+        ends_at: ends,
+        items_only_during: flag(body.items_only_during),
+        is_active: flag(body.is_active),
+    });
+    const savedId = await repository.transaction(async (trx) => {
+        const pid = id ?? (await repository.insertPromotion(trx, { ...values, store_id: storeId }));
+        if (id) await repository.updatePromotion(trx, id, values);
+        await repository.replacePromotionItems(trx, pid, itemIds);
+        return pid;
+    });
+    // kiosk + register read the menu again (prices / promo meals change)
+    menuChanged(storeId);
+    return { id: savedId };
 }
 
 const toVoucher = (v: Awaited<ReturnType<typeof repository.vouchers>>[number]): VoucherRow => ({

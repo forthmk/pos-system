@@ -222,6 +222,25 @@ export interface Payments {
   updated_at: Generated<Date>;
 }
 
+export interface PromotionItems {
+  menu_item_id: number;
+  promotion_id: number;
+}
+
+export interface Promotions {
+  created_at: Generated<Date>;
+  ends_at: Date;
+  id: Generated<number>;
+  is_active: Generated<number>;
+  items_only_during: Generated<number>;
+  kind: "fixed_off" | "percent" | "promo_price";
+  name: string;
+  starts_at: Date;
+  store_id: number;
+  updated_at: Generated<Date>;
+  value: Decimal;
+}
+
 export interface Settings {
   key: string;
   store_id: number;
@@ -349,6 +368,8 @@ export interface DB {
   order_status_events: OrderStatusEvents;
   orders: Orders;
   payments: Payments;
+  promotion_items: PromotionItems;
+  promotions: Promotions;
   settings: Settings;
   shifts: Shifts;
   stores: Stores;

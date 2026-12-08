@@ -26,7 +26,12 @@ export interface MenuItem {
     sku: string;
     name: string;
     description: string | null;
+    /** Today's price — the promotion's while one runs. */
     price: number;
+    /** The usual price while a promotion runs (shown struck through), else null. */
+    regular_price: number | null;
+    /** The running promotion, if any. */
+    promotion: { id: number; name: string; ends_at: string } | null;
     image_url: string | null;
     is_bestseller: boolean;
     is_combo: boolean;
@@ -46,6 +51,8 @@ export interface KioskMenu {
     categories: MenuCategory[];
     /** Kiosk timings and options from the store settings (design appendix). */
     settings: { idle_seconds: number; reset_seconds: number; online_payment: boolean; pay_within_minutes: number };
+    /** When a promotion next starts or ends — screens read the menu again then. */
+    changes_at: string | null;
 }
 
 // Sold out / back in (design decision 19): PATCH …/:id/availability.

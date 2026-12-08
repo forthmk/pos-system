@@ -6,6 +6,7 @@ import {
     CreateUserBodySchema,
     DiscountTypeBodySchema,
     ItemBodySchema,
+    PromotionBodySchema,
     SettingsBodySchema,
     StationBodySchema,
     UpdateTerminalBodySchema,
@@ -25,6 +26,8 @@ export const updateItem = update(ItemBodySchema);
 export const createAddon = create(AddonBodySchema);
 export const updateAddon = update(AddonBodySchema);
 export const updateDiscountType = update(DiscountTypeBodySchema);
+export const createPromotion = create(PromotionBodySchema);
+export const updatePromotion = update(PromotionBodySchema);
 export const createVoucher = create(VoucherBodySchema);
 export const updateVoucher = update(VoucherBodySchema);
 export const createUser = create(CreateUserBodySchema);

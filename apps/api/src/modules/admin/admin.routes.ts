@@ -10,6 +10,7 @@ async function routes(fastify: FastifyInstance) {
     const menu = [can('menu.edit')];
     const settings = [can('settings.manage')];
     const vouchers = [can('vouchers.manage')];
+    const promotions = [can('promotions.manage')];
     const users = [can('users.manage')];
     const screens = [can('terminals.manage')];
 
@@ -23,6 +24,9 @@ async function routes(fastify: FastifyInstance) {
 
     fastify.get('/discount-types', { preHandler: settings, handler: controller.discountTypes });
     fastify.put('/discount-types/:id', { schema: schema.updateDiscountType, preHandler: settings, handler: controller.updateDiscountType });
+    fastify.get('/promotions', { preHandler: promotions, handler: controller.promotions });
+    fastify.post('/promotions', { schema: schema.createPromotion, preHandler: promotions, handler: controller.createPromotion });
+    fastify.put('/promotions/:id', { schema: schema.updatePromotion, preHandler: promotions, handler: controller.updatePromotion });
     fastify.get('/vouchers', { preHandler: vouchers, handler: controller.vouchers });
     fastify.post('/vouchers', { schema: schema.createVoucher, preHandler: vouchers, handler: controller.createVoucher });
     fastify.put('/vouchers/:id', { schema: schema.updateVoucher, preHandler: vouchers, handler: controller.updateVoucher });

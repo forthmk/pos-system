@@ -26,6 +26,20 @@ const repo = mockModule(__dirname, '../modules/admin/admin.repository', {
     unpairTerminal: async () => undefined,
     discountTypeById: async (id: number) => ({ id, store_id: 1, kind: 'percent', code: 'STUDENT' }),
     updateDiscountType: async () => undefined,
+    promotions: async () => [
+        { id: 3, name: 'Valentine Meal', kind: 'promo_price', value: '299.00', starts_at: new Date('2027-02-13T00:00:00+08:00'), ends_at: new Date('2027-02-15T00:00:00+08:00'), items_only_during: 1, is_active: 1 },
+        { id: 2, name: 'Burger Week', kind: 'percent', value: '10.00', starts_at: new Date('2026-11-20T00:00:00+08:00'), ends_at: new Date('2026-11-27T00:00:00+08:00'), items_only_during: 0, is_active: 1 },
+    ],
+    promotionItems: async () => [
+        { promotion_id: 3, menu_item_id: 40 },
+        { promotion_id: 2, menu_item_id: 4 },
+        { promotion_id: 2, menu_item_id: 5 },
+    ],
+    promotionById: async (id: number) => ({ id, store_id: 1 }),
+    itemsOfStore: async (_s: number, ids: number[]) => ids.map((id) => ({ id })),
+    insertPromotion: async () => 11,
+    updatePromotion: async () => undefined,
+    replacePromotionItems: async () => undefined,
     voucherById: async (id: number) => ({ id, store_id: 1 }),
     insertVoucher: async () => 7,
     updateVoucher: async () => undefined,
@@ -112,6 +126,38 @@ describe('admin · discounts, vouchers', () => {
             throw dup();
         };
         await assert.rejects(service.saveVoucher(1, null, { code: 'save50', kind: 'fixed', value: 50 }), err(409, 'DUPLICATE'));
+    });
+});
+
+describe('admin · promotions', () => {
+    const VALENTINE = { name: ' Valentine Meal ', kind: 'promo_price', value: 299, starts_at: '2027-02-13T00:00:00+08:00', ends_at: '2027-02-15T00:00:00+08:00', items_only_during: true, menu_item_ids: [40, 40] };
+
+    test('saves name, price, dates and its items (duplicates once); the menu is told to refresh', async () => {
+        assert.deepEqual(await service.savePromotion(1, null, VALENTINE), { id: 11 });
+        const v = repo.calls.insertPromotion[0][1];
+        assert.equal(v.name, 'Valentine Meal');
+        assert.equal(v.value, '299.00');
+        assert.equal(v.items_only_during, 1);
+        assert.equal(v.store_id, 1);
+        assert.deepEqual(repo.calls.replacePromotionItems[0].slice(1), [11, [40]]);
+    });
+
+    test('> 100% off, an end before the start, or another store’s item → refused', async () => {
+        await assert.rejects(service.savePromotion(1, null, { ...VALENTINE, kind: 'percent', value: 120 }), err(400));
+        await assert.rejects(service.savePromotion(1, null, { ...VALENTINE, ends_at: '2027-02-12T00:00:00+08:00' }), err(400));
+        repo.repository._itemsOfStore = async () => [];
+        await assert.rejects(service.savePromotion(1, null, VALENTINE), err(404));
+        repo.repository._promotionById = async (id: number) => ({ id, store_id: 2 });
+        await assert.rejects(service.savePromotion(1, 3, VALENTINE), err(404));
+    });
+
+    test('the list works out each one’s status from the dates — an ended one expired by itself', async () => {
+        const list = await service.listPromotions(1, new Date('2026-12-01T12:00:00+08:00'));
+        assert.deepEqual(list.map((p: any) => [p.name, p.status, p.menu_item_ids]), [
+            ['Valentine Meal', 'scheduled', [40]],
+            ['Burger Week', 'ended', [4, 5]],
+        ]);
+        assert.equal((await service.listPromotions(1, new Date('2027-02-14T12:00:00+08:00')))[0].status, 'running');
     });
 });
 

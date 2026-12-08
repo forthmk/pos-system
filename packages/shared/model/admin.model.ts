@@ -1,6 +1,7 @@
 import { Type, type Static, type TProperties } from '@sinclair/typebox';
 import { StrictObject } from '../utils/strict-object';
 import { ROLES } from '../utils/permissions';
+import { PROMOTION_KINDS, type PromotionKind, type PromotionStatus } from '../utils/promotions';
 
 /* ──────────────────────────────────────────────────────────────────────────
  * Admin setup (design §8.1 /api/admin/*, decisions 9, 11–12, 19): the menu
@@ -151,6 +152,37 @@ export interface VoucherRow {
     max_uses: number | null;
     used_count: number;
     is_active: boolean;
+}
+
+/* ── promotions ────────────────────────────────────────────────────────── */
+
+export const PromotionBodySchema = StrictObject({
+    name: Type.String({ minLength: 1, maxLength: 120 }),
+    kind: Type.Union(PROMOTION_KINDS.map((k) => Type.Literal(k))),
+    /** percent: 1–100 (% off); fixed_off: ₱ off; promo_price: the ₱ price while it runs. */
+    value: Type.Number({ exclusiveMinimum: 0, maximum: 100_000 }),
+    starts_at: Type.String({ format: 'date-time' }),
+    ends_at: Type.String({ format: 'date-time' }),
+    /** Its items are on the menu only while it runs (a seasonal meal). */
+    items_only_during: optBool,
+    is_active: optBool,
+    /** The menu items (or meals) it applies to. */
+    menu_item_ids: Type.Array(Type.Integer({ minimum: 1 }), { minItems: 1, maxItems: 200 }),
+});
+export type PromotionBody = Static<typeof PromotionBodySchema>;
+
+export interface PromotionRow {
+    id: number;
+    name: string;
+    kind: PromotionKind;
+    value: number;
+    starts_at: string;
+    ends_at: string;
+    items_only_during: boolean;
+    is_active: boolean;
+    /** scheduled · running · ended (expired by itself) · off */
+    status: PromotionStatus;
+    menu_item_ids: number[];
 }
 
 /* ── staff ─────────────────────────────────────────────────────────────── */

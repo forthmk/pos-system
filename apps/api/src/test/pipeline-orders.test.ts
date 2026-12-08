@@ -44,7 +44,13 @@ const input = (over: Record<string, unknown> = {}) => ({
 });
 
 let saved: { order?: any; items: any[]; addons: any[]; events: any[]; discounts: any[]; payments: any[]; paid: any[]; moves: any[]; deleted: number[] };
+// No promotions unless a test sets them (pipeline/promotions reads the DB otherwise).
+const promotions: Record<string, any> = require('../pipeline/promotions');
+let promoRows: any[] = [];
+
 beforeEach(() => {
+    promoRows = [];
+    promotions.queries.links = async () => promoRows;
     Object.assign(orders.queries, original);
     calls = {};
     saved = { items: [], addons: [], events: [], discounts: [], payments: [], paid: [], moves: [], deleted: [] };
@@ -97,6 +103,35 @@ describe('pipeline/orders · mergeLines', () => {
 });
 
 describe('pipeline/orders · placeOrder', () => {
+    const running = (o: Record<string, any>) => ({
+        id: 1,
+        name: 'Burger Week',
+        kind: 'percent',
+        value: '10.00',
+        starts_at: new Date(Date.now() - 3_600_000),
+        ends_at: new Date(Date.now() + 3_600_000),
+        items_only_during: 0,
+        menu_item_id: 8,
+        ...o,
+    });
+
+    test('a running promotion prices the order on the server too (Spicy Burger 10% off: ₱135)', async () => {
+        promoRows = [running({})];
+        await orders.placeOrder(input({ expectedTotal: 865 }));
+        assert.deepEqual(saved.items[1].unit_price, 135);
+        assert.equal(saved.order.total_due, 865);
+    });
+
+    test('a screen still showing the usual prices after a promotion started → TOTAL_CHANGED', async () => {
+        promoRows = [running({})];
+        await assert.rejects(orders.placeOrder(input()), (e: any) => e.statusCode === 409 && e.value.code === 'TOTAL_CHANGED' && e.value.total_due === 865);
+    });
+
+    test('a promo-only meal ordered after its promotion ended → ITEM_UNAVAILABLE', async () => {
+        promoRows = [running({ menu_item_id: 15, items_only_during: 1, ends_at: new Date(Date.now() - 60_000), starts_at: new Date(Date.now() - 7_200_000) })];
+        await assert.rejects(orders.placeOrder(input()), (e: any) => e.statusCode === 409 && e.value.code === 'ITEM_UNAVAILABLE' && e.value.items[0].menu_item_id === 15);
+    });
+
     test('the mock-up cart is priced by the server and saved with snapshots', async () => {
         const { created, order } = await orders.placeOrder(input());
         assert.equal(created, true);

@@ -393,12 +393,31 @@ Max **2 PRs merged per day** into `development`.
 
 ---
 
+### QB-013a — Promotions API
+
+| Field | Value |
+|---|---|
+| **Type** | addFeature |
+| **Branch** | `addFeature/forthvargas/api/promotions` (cut from QB-012's branch) |
+| **Layer** | migration + api + shared |
+| **Status** | 🟠 In Review |
+
+**What was built** (requirement "Store Setup – Admin only", promotional offers; READMEs in `pipeline/` and `modules/admin/`):
+- Migration `20261201_a_promotions`: `promotions` (name, `percent` / `fixed_off` / `promo_price`, value, `starts_at` / `ends_at`, `items_only_during`, on / off) and `promotion_items` (cascade both sides).
+- `pipeline/promotions.ts` → `promotionsNow`: a promotion applies only while `starts_at <= now < ends_at` — **it starts and expires by itself**. The menu (kiosk + register) shows today's price, `regular_price`, `promotion`, and `changes_at` (next start / end); order pricing uses the same price (a screen still on old prices → TOTAL_CHANGED). A promo-only meal (Valentine's Meal) is off the menu outside its dates and refused when ordered (ITEM_UNAVAILABLE). Several on one item → lowest price.
+- `/api/admin/promotions` GET · POST · PUT (`promotions.manage`, admin): checks % ≤ 100, end after start, items of this store; list shows `status` scheduled · running · ended · off; saving sends `menu.changed`.
+- Vouchers already expire by themselves (`valid_to` checked when used).
+- Shared `utils/promotions.ts` (status, price, best of several), `PromotionBody` / `PromotionRow`, `adminApi.promotions`. Tests: `pipeline-promotions.test.ts`, menu, orders, admin — 129/129.
+
+**Checked on the dev DB:** manager → 403; end before start → 400; admin creates "Burger Week" 10% on the 5 burgers (now → +7 days) → status running → register menu B1 ₱148.50 (was ₱165), B5 ₱135 (was ₱150), C1 unchanged ₱145; `changes_at` = its end. ("Burger Week" stays on the dev DB for QB-013b.)
+
+---
+
 ## 📋 Planned (in build order)
 
 | Ticket | What | Branch |
 |---|---|---|
-| QB-013a | Promotions API: migration, % / ₱ off / special price on chosen items, start–end, expire by themselves; dated menu items | `addFeature/forthvargas/api/promotions` |
-| QB-013b | Promotions tab in Store Setup | `addFeature/forthvargas/page/promotions` |
+| QB-013b | Promotions tab in Store Setup; promo prices on kiosk and register (struck-through price, badge), menu re-read at `changes_at` | `addFeature/forthvargas/page/promotions` |
 
 ---
 
